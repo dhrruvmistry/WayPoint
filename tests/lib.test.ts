@@ -79,6 +79,7 @@ describe("both themes are readable", () => {
   it.each(Object.entries(PALETTES))("%s", (_, l) => {
     expect(contrast(l.ink, l.page)).toBeGreaterThanOrEqual(7);
     expect(contrast(l.ink, l.panel)).toBeGreaterThanOrEqual(7);
+    expect(contrast(l.ink, l.mist)).toBeGreaterThanOrEqual(7);
     expect(contrast(l.accent, l.page)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(l.accentInk, l.accent)).toBeGreaterThanOrEqual(4.5);
   });

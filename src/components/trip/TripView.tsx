@@ -3,16 +3,19 @@ import { CalendarPlus, Cloud, CloudLightning, CloudRain, Link2, Play, Plus, Prin
 import { motion, Reorder } from "motion/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import { toast } from "sonner";
 import { deleteTrip, moveTrip, savePlan, shareTrip } from "@/app/actions";
 import type { Trip } from "@/db/schema";
+import type { Cover } from "@/lib/destinations";
 import { distanceKm, offsetMinutes } from "@/lib/geo";
 import { useTheme } from "@/lib/theme";
 import type { Rates } from "@/lib/money";
+import { photo } from "@/lib/photo";
 import { schedule, shortestOrder } from "@/lib/planner";
 import { addDays, dateText, placeNames, status, type Kind, type Plan, type Stop } from "@/lib/trip";
 import type { Weather } from "@/lib/weather";
+import { Roll } from "../Roll";
 import { PlacePicker } from "./PlacePicker";
 import { StopCard } from "./StopCard";
 import { Ask, Money, Packing, Phrases } from "./Tools";
@@ -24,7 +27,7 @@ const SKY = { clear: Sun, cloud: Cloud, rain: CloudRain, snow: Snowflake, storm:
 const SKY_NAME = { clear: "clear", cloud: "cloudy", rain: "rain", snow: "snow", storm: "storms" };
 type Tab = "Plan" | "Ask" | "Money" | "Packing" | "Phrases";
 
-export function TripView({ trip, weather, rates, aiOn, readOnly }: { trip: TripData; weather: Weather[]; rates: Rates; aiOn: boolean; readOnly: boolean }) {
+export function TripView({ trip, cover, weather, rates, aiOn, readOnly }: { trip: TripData; cover: Cover | null; weather: Weather[]; rates: Rates; aiOn: boolean; readOnly: boolean }) {
   const router = useRouter();
   const theme = useTheme();
   const map = useRef<MapHandle>(null);
@@ -100,60 +103,84 @@ export function TripView({ trip, weather, rates, aiOn, readOnly }: { trip: TripD
     } catch (e) { if ((e as Error).name !== "AbortError") toast(url); }
   }
 
+  const title = placeNames(trip.cities);
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,46%)] print:block">
-      <div className="min-w-0">
-        <div className="px-4 pb-8 pt-8 sm:px-8">
-          <h1 className="display break-words text-[clamp(2.7rem,6vw,5rem)]"><span className="lift"><span>{placeNames(trip.cities)}</span></span></h1>
-          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-medium">
-            <span>{status(trip.startDate, plan.days.length)}</span>
-            {readOnly ? <span>{dateText(trip.startDate, { day: "numeric", month: "long", year: "numeric" })}</span> : (
-              <input type="date" aria-label="Start date" className="field !w-auto" defaultValue={trip.startDate} onBlur={(e) => { const v = e.target.value; if (v && v !== trip.startDate) moveTrip(trip.id, v).then(() => { toast(`Moved to ${dateText(v)}`); router.refresh(); }).catch(() => toast.error("Couldn't move the trip. Try again.")); }} />
+    <main className="print:block">
+      <section className="on-photo relative isolate flex min-h-[82svh] flex-col justify-end overflow-hidden bg-[#25292b] pt-24 print:min-h-0">
+        <ViewTransition name={`trip-${trip.id}`} share="cover" default="none">
+          <div className="no-print absolute inset-0 -z-20 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {cover && <img src={cover.src} alt="" fetchPriority="high" className="drift h-full w-full object-cover" />}
+          </div>
+        </ViewTransition>
+        <div className="scrim no-print absolute inset-0 -z-10" />
+        <div className="gutter pb-7 sm:pb-10">
+          <h1 className={`display ${title.length > 24 ? "text-[clamp(2.4rem,6.4vw,6.5rem)]" : title.length > 9 ? "text-[clamp(3.1rem,min(9.6vw,19vh),10rem)]" : "text-[clamp(4.3rem,min(12.5vw,23vh),13rem)]"}`}><Roll text={title} /></h1>
+          <div className="rise mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4" style={{ "--i": 6 } as React.CSSProperties}>
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-lg font-medium">
+              {readOnly ? <span>{dateText(trip.startDate, { day: "numeric", month: "long", year: "numeric" })}</span> : (
+                <input type="date" aria-label="Start date" className="field !w-auto text-base" defaultValue={trip.startDate} onBlur={(e) => { const v = e.target.value; if (v && v !== trip.startDate) moveTrip(trip.id, v).then(() => { toast(`Moved to ${dateText(v)}`); router.refresh(); }).catch(() => toast.error("Couldn't move the trip. Try again.")); }} />
+              )}
+              <span>{status(trip.startDate, plan.days.length)}</span>
+              <span>{plan.days.length} {plan.days.length === 1 ? "day" : "days"}, {trip.people} {trip.people === 1 ? "person" : "people"}</span>
+            </p>
+            {!readOnly && (
+              <div className="no-print flex flex-wrap items-center gap-2">
+                <button className="btn" onClick={share}><Link2 size={18} />Share</button>
+                <a className="btn btn-line" href={`/api/trips/${trip.id}/calendar`} download><CalendarPlus size={18} />Calendar</a>
+                <button className="btn-icon" aria-label="Print the plan" title="Print" onClick={() => print()}><Printer size={20} /></button>
+                <button className="btn-icon" aria-label="Delete this trip" title="Delete" onClick={() => toast(`Delete ${title}?`, { duration: 8000, action: { label: "Delete", onClick: () => { waiting.current = null; deleteTrip(trip.id).then(() => router.push("/trips")).catch(() => toast.error("Couldn't delete the trip. Try again.")); } } })}><Trash2 size={19} /></button>
+              </div>
             )}
-            <span>{plan.days.length} {plan.days.length === 1 ? "day" : "days"}, {trip.people} {trip.people === 1 ? "person" : "people"}</span>
-          </p>
-          <p className="soft mt-3 max-w-prose">{plan.summary}</p>
-          {zones !== 0 && <p className="soft mt-1 max-w-prose">{city.name} is {Math.floor(Math.abs(zones) / 60)} h {Math.abs(zones) % 60 ? `${Math.abs(zones) % 60} min ` : ""}{zones > 0 ? "ahead of" : "behind"} {trip.origin.name}.</p>}
-          {!readOnly && (
-            <div className="no-print mt-5 flex flex-wrap gap-2">
-              <button className="btn" onClick={share}><Link2 size={18} />Share</button>
-              <a className="btn btn-line" href={`/api/trips/${trip.id}/calendar`} download><CalendarPlus size={18} />Calendar</a>
-              <button className="btn-icon" aria-label="Print the plan" title="Print" onClick={() => print()}><Printer size={20} /></button>
-              <button className="btn-icon" aria-label="Delete this trip" title="Delete" onClick={() => toast(`Delete ${placeNames(trip.cities)}?`, { duration: 8000, action: { label: "Delete", onClick: () => { waiting.current = null; deleteTrip(trip.id).then(() => router.push("/trips")).catch(() => toast.error("Couldn't delete the trip. Try again.")); } } })}><Trash2 size={19} /></button>
-            </div>
-          )}
-          {shareId && !readOnly && <p className="no-print mt-3">Shared by link. <button className="link font-semibold" onClick={() => shareTrip(trip.id, false).then(() => { setShareId(null); toast("The link no longer works."); }).catch(() => toast.error("Couldn't turn the link off. Try again."))}>Stop sharing</button></p>}
+          </div>
         </div>
+      </section>
 
-        <div className="min-h-dvh px-4 pb-20 sm:px-8">
-          <nav aria-label="Trip" className="no-print flex gap-6 overflow-x-auto border-b border-line">
-            {tabs.map((t) => <button key={t} aria-current={tab === t ? "true" : undefined} onClick={() => setTab(t)} className="relative min-h-12 shrink-0 font-semibold">{t}{tab === t && <motion.span layoutId="tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}</button>)}
-          </nav>
+      <div className="gutter grid gap-x-14 gap-y-3 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <p className="title max-w-[34ch] text-[clamp(1.5rem,2.5vw,2.3rem)] !font-medium leading-[1.18]">{plan.summary}</p>
+        <div className="soft self-end">
+          {zones !== 0 && <p>{city.name} is {Math.floor(Math.abs(zones) / 60)} h {Math.abs(zones) % 60 ? `${Math.abs(zones) % 60} min ` : ""}{zones > 0 ? "ahead of" : "behind"} {trip.origin.name}.</p>}
+          {shareId && !readOnly && <p className="no-print">Shared by link. <button className="link font-semibold" onClick={() => shareTrip(trip.id, false).then(() => { setShareId(null); toast("The link no longer works."); }).catch(() => toast.error("Couldn't turn the link off. Try again."))}>Stop sharing</button></p>}
+          {cover && <p className="no-print text-sm">Photo: <a className="link" href={cover.href} target="_blank" rel="noreferrer">{cover.credit}</a></p>}
+        </div>
+      </div>
 
-          <div className="mt-5" hidden={tab !== "Plan"}>
-            <div role="group" aria-label="Days" className="no-print -mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:-mx-8 sm:px-8">
+      <nav aria-label="Trip" className="no-print gutter sticky top-0 z-20 flex gap-7 overflow-x-auto bg-page">
+        {tabs.map((t) => <button key={t} aria-current={tab === t ? "true" : undefined} onClick={() => { stopTour.current?.(); setTab(t); }} className={`title relative min-h-16 shrink-0 text-xl transition-opacity ${tab === t ? "" : "opacity-70 hover:opacity-100"}`}>{t}{tab === t && <motion.span layoutId="tab" className="absolute inset-x-0 bottom-2.5 h-0.5 bg-current" transition={{ type: "spring", stiffness: 380, damping: 36 }} />}</button>)}
+      </nav>
+
+      <div className="gutter grid gap-x-10 gap-y-6 pb-24 pt-4 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)] print:block">
+        <div className="min-h-[70vh] min-w-0">
+          <div hidden={tab !== "Plan"}>
+            <div role="group" aria-label="Days" className="no-print -mx-1 flex gap-2 overflow-x-auto p-1 pb-3">
               {plan.days.map((x, i) => {
                 const f = weather.find((y) => y.date === date(i));
-                const Icon = f && SKY[f.sky];
+                const Icon = f && SKY[f.sky], image = x.stops.find((k) => k.image)?.image, on = i === day;
                 return (
-                  <button key={i} aria-pressed={i === day} onClick={() => goDay(i)} className="shrink-0 rounded-xl px-4 py-2 text-left shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors hover:bg-tint aria-pressed:bg-ink aria-pressed:text-page">
-                    <span className="block font-bold">{dayNames[i]}</span>
-                    <span className="flex min-h-6 items-center gap-1.5 text-[0.95rem]">{Icon && <><Icon size={16} aria-label={SKY_NAME[f.sky]} />{Math.round(f.high)}°</>}{!f && trip.cities.length > 1 && trip.cities[x.city].city.name}</span>
+                  <button key={i} aria-pressed={on} onClick={() => goDay(i)} className={`group on-photo relative h-28 shrink-0 overflow-hidden rounded-xl bg-[#25292b] text-left transition-[width] duration-700 ease-arrive ${on ? "w-52" : "w-32 hover:w-36"}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {image && <img src={photo(image, 480)} alt="" className={`absolute left-1/2 top-0 h-full w-52 max-w-none -translate-x-1/2 object-cover transition duration-700 ${on ? "" : "scale-110 brightness-75"}`} onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                    <span className="absolute inset-0 bg-linear-to-t from-[#101314]/85 to-[#101314]/15" />
+                    <span className="absolute inset-x-3 bottom-2.5 flex items-end justify-between gap-2 whitespace-nowrap">
+                      <span className="title text-lg leading-tight">{dayNames[i]}</span>
+                      <span className="flex items-center gap-1 text-[0.95rem] font-medium">{Icon && <><Icon size={16} aria-label={SKY_NAME[f.sky]} />{Math.round(f.high)}°</>}</span>
+                    </span>
+                    {trip.cities.length > 1 && <span className="absolute left-3 top-2 max-w-[calc(100%-1.5rem)] truncate text-sm font-medium [text-shadow:0_1px_8px_rgb(0_0_0/0.8)]">{trip.cities[x.city].city.name}</span>}
                   </button>
                 );
               })}
             </div>
-            <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+            <div key={`day ${day}`} className="rise mt-7 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1 basis-72">
-                <h2 className="title text-[1.6rem] leading-tight">{d.title}</h2>
-                <p className="soft mt-1">
+                <h2 className="title text-[clamp(1.8rem,3vw,2.6rem)] !leading-[1.05]">{d.title}</h2>
+                <p className="soft mt-2">
                   {w ? `${w.forecast ? "Forecast" : "Usually"} ${Math.round(w.low)} to ${Math.round(w.high)}°, ${w.rain}% chance of rain` : city.name}{d.stops.length > 1 && `. ${walk.toFixed(1)} km between stops`}
                 </p>
               </div>
               {d.stops.length > 0 && !noMap && <button className="btn no-print" onClick={tour}>{touring !== null ? <><Square size={16} fill="currentColor" />Stop</> : <><Play size={16} fill="currentColor" />Preview the day</>}</button>}
             </div>
 
-            <Reorder.Group key={day} axis="y" values={d.stops} onReorder={(s) => setStops(s)} className="mt-3">
+            <Reorder.Group key={day} axis="y" values={d.stops} onReorder={(s) => setStops(s)} className="mt-5">
               {d.stops.map((s, i) => (
                 <StopCard
                   key={s.id} stop={s} index={i} count={d.stops.length} next={d.stops[i + 1]} open={open === s.id} live={touring === i} currency={trip.currency} readOnly={readOnly} dayNames={dayNames} day={day}
@@ -175,10 +202,10 @@ export function TripView({ trip, weather, rates, aiOn, readOnly }: { trip: TripD
               {trip.writtenByAi ? "Written by AI from places in" : "Planned from places in"} the free travel guide Wikivoyage{plan.sources.length > 0 && <> ({plan.sources.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a className="link" href={s.url} target="_blank" rel="noreferrer">{s.title}</a></span>)})</>}, shared under <a className="link" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Check opening hours before you go. Weather by <a className="link" href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a>.
             </p>
           </div>
-          {tab === "Ask" && <div className="mt-7"><Ask tripId={trip.id} onPlan={(p) => { waiting.current = null; setPlan(p); }} /></div>}
-          {tab === "Money" && <div className="mt-7"><Money trip={trip} plan={plan} rates={rates} /></div>}
-          {tab === "Packing" && <div className="mt-7"><Packing trip={trip} plan={plan} weather={weather} change={change} readOnly={readOnly} /></div>}
-          {tab === "Phrases" && <div className="mt-7"><Phrases cities={trip.cities} /></div>}
+          {tab === "Ask" && <div className="rise pt-5"><Ask tripId={trip.id} onPlan={(p) => { waiting.current = null; setPlan(p); }} /></div>}
+          {tab === "Money" && <div className="rise pt-5"><Money trip={trip} plan={plan} rates={rates} /></div>}
+          {tab === "Packing" && <div className="rise pt-5"><Packing trip={trip} plan={plan} weather={weather} change={change} readOnly={readOnly} /></div>}
+          {tab === "Phrases" && <div className="rise pt-5"><Phrases cities={trip.cities} /></div>}
 
           <div className="print-all hidden">
             {plan.days.map((x, i) => (
@@ -186,12 +213,17 @@ export function TripView({ trip, weather, rates, aiOn, readOnly }: { trip: TripD
             ))}
           </div>
         </div>
+        <aside aria-label="Map" className={`no-print relative order-first h-[46svh] ${tab === "Plan" ? "" : "max-lg:hidden"} overflow-hidden rounded-2xl bg-mist lg:sticky lg:top-20 lg:order-none lg:h-[calc(100dvh-6rem)]`}>
+          <TripMap ref={map} onFail={() => setNoMap(true)} stops={d.stops} centre={city} theme={theme} active={touring !== null ? d.stops[touring]?.id ?? null : open} onPick={(id) => { setTab("Plan"); setOpen(id); }} />
+          {touring !== null && d.stops[touring] && (
+            <div aria-live="polite" key={touring} className="on-photo pointer-events-none absolute inset-x-3 top-3 max-w-sm overflow-hidden rounded-xl bg-[#25292b] max-sm:[&_.unveil]:hidden sm:right-auto sm:w-80">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {d.stops[touring].image && <div className="unveil h-40"><img src={photo(d.stops[touring].image!, 640)} alt="" className="h-full w-full object-cover" /></div>}
+              <p className="rise p-4"><b className="title block text-xl leading-tight">{d.stops[touring].name}</b>{d.stops[touring].start}</p>
+            </div>
+          )}
+        </aside>
       </div>
-
-      <aside aria-label="Map" className="no-print relative order-first h-[42dvh] border-line lg:sticky lg:top-0 lg:order-none lg:h-dvh lg:border-l">
-        <TripMap ref={map} onFail={() => setNoMap(true)} stops={d.stops} centre={city} theme={theme} active={touring !== null ? d.stops[touring]?.id ?? null : open} onPick={(id) => { setTab("Plan"); setOpen(id); }} />
-        {touring !== null && d.stops[touring] && <p aria-live="polite" className="panel rise pointer-events-none absolute left-4 top-4 max-w-[80%] rounded-xl px-4 py-2.5" key={touring}><b className="title block text-xl">{d.stops[touring].name}</b>{d.stops[touring].start}</p>}
-      </aside>
       {picker && (
         <PlacePicker tripId={trip.id} city={d.city} kind={picker.kind} currency={trip.currency} title={picker.swap ? `Instead of ${picker.swap.name}` : `Add to ${dayNames[day]}`}
           near={picker.swap ?? d.stops.at(-1) ?? city} onClose={() => setPicker(null)}

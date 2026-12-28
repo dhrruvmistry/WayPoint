@@ -18,8 +18,8 @@ export function Money({ trip, plan, rates }: { trip: TripData; plan: Plan; rates
   return (
     <div className="space-y-9">
       <section>
-        <h2 className="title text-2xl">{total > 0 ? `About ${money(total, trip.currency)} for ${trip.people === 1 ? "one" : trip.people}` : "No costs yet"}</h2>
-        <p className="soft mt-1 max-w-prose">Food, tickets and activities on the plan. Flights and the place you stay aren&apos;t included.{unknown > 0 && ` ${unknown} of ${stops.length} stops have no price in the guide. Open a stop to set one.`}</p>
+        <h2 className="title text-[clamp(1.8rem,3vw,2.6rem)] !leading-[1.05]">{total > 0 ? `About ${money(total, trip.currency)} for ${trip.people === 1 ? "one" : trip.people}` : "No costs yet"}</h2>
+        <p className="soft mt-2 max-w-prose">Food, tickets and activities on the plan. Flights and the place you stay aren&apos;t included.{unknown > 0 && ` ${unknown} of ${stops.length} stops have no price in the guide. Open a stop to set one.`}</p>
         {byKind.length > 0 && (
           <ul className="mt-5 space-y-3">
             {byKind.map(({ k, sum }) => (
@@ -62,8 +62,8 @@ export function Packing({ trip, plan, weather, change, readOnly }: { trip: TripD
   const n = list.filter((i) => done.has(i)).length;
   return (
     <section>
-      <h2 className="title text-2xl">{n === list.length ? "All packed" : `${n} of ${list.length} packed`}</h2>
-      <p className="soft mt-1 max-w-prose">Worked out from the weather, how long you&apos;re away and what&apos;s on your plan.</p>
+      <h2 className="title text-[clamp(1.8rem,3vw,2.6rem)] !leading-[1.05]">{n === list.length ? "All packed" : `${n} of ${list.length} packed`}</h2>
+      <p className="soft mt-2 max-w-prose">Worked out from the weather, how long you&apos;re away and what&apos;s on your plan.</p>
       <ul className="mt-5 grid gap-x-6 sm:grid-cols-2">
         {list.map((item) => (
           <li key={item}>
@@ -96,13 +96,13 @@ export function Phrases({ cities }: { cities: Leg[] }) {
         const l = LANGUAGES[id];
         return (
           <section key={id}>
-            <h2 className="title text-2xl">A little {l.name}</h2>
+            <h2 className="title text-[clamp(1.8rem,3vw,2.6rem)] !leading-[1.05]">A little {l.name}</h2>
             <p className="soft mt-1">Tap a phrase to hear it.</p>
             <ul className="mt-4 divide-y divide-[color-mix(in_srgb,var(--ink)_12%,transparent)]">
               {l.say.map((text, i) => (
                 <li key={MEANINGS[i]}>
                   <button className="group flex w-full items-center gap-4 py-3.5 text-left" onClick={() => speak(text, l.voice)}>
-                    <span className="min-w-0 flex-1"><span className="soft block text-sm">{MEANINGS[i]}</span><span lang={l.voice} dir="auto" className="block text-xl font-semibold leading-snug">{text}</span>{l.sound && <span className="soft block italic">{l.sound[i]}</span>}</span>
+                    <span className="min-w-0 flex-1"><span className="soft block text-sm">{MEANINGS[i]}</span><span lang={l.voice} dir="auto" className="block text-xl font-semibold leading-snug">{text}</span>{l.sound && <span className="soft block">{l.sound[i]}</span>}</span>
                     <Volume2 size={22} className="shrink-0" />
                   </button>
                 </li>
@@ -137,8 +137,8 @@ export function Ask({ tripId, onPlan }: { tripId: string; onPlan: (p: Plan) => v
   }
   return (
     <section>
-      <h2 className="title text-2xl">Ask for a change</h2>
-      <p className="soft mt-1 max-w-prose">Say it the way you&apos;d say it to a friend who knows the city. Only real places from the guide are added.</p>
+      <h2 className="title text-[clamp(1.8rem,3vw,2.6rem)] !leading-[1.05]">Ask for a change</h2>
+      <p className="soft mt-2 max-w-prose">Say it the way you&apos;d say it to a friend who knows the city. Only real places from the guide are added.</p>
       <ol aria-live="polite" className="mt-5 space-y-3">
         {log.map((m, i) => <li key={i} className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 ${m.me ? "ml-auto bg-accent text-accent-ink" : "bg-[color-mix(in_srgb,var(--ink)_9%,transparent)]"}`}>{m.text}</li>)}
         {busy && <li className="soft font-medium">Redrawing your route</li>}

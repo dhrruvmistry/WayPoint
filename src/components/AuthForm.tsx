@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { destination } from "@/lib/destinations";
 import { NAME } from "@/lib/name";
+import { Roll } from "./Roll";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
@@ -31,9 +33,10 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <label className="block font-medium">{label}<input name={name} required className="field mt-1.5 font-normal" {...props} /></label>
   );
   return (
-    <main className="px-4 pb-16 pt-[7vh] sm:px-8">
-      <h1 className="display text-[clamp(2.8rem,7vw,5.5rem)]"><span className="lift"><span>{isNew ? "Create an account" : "Welcome back"}</span></span></h1>
-      <form onSubmit={submit} className="panel rise mt-8 max-w-md space-y-4 rounded-2xl p-6 sm:p-8">
+    <main className="gutter grid gap-10 pb-10 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-2 lg:gap-16">
+      <div className="self-center py-8">
+      <h1 className="display text-[clamp(3rem,6vw,5.6rem)]"><Roll text={isNew ? "Create an account" : "Welcome back"} /></h1>
+      <form onSubmit={submit} className="rise mt-9 max-w-md space-y-5">
         {isNew && field("name", "Name", { autoComplete: "name", maxLength: 60 })}
         {field("email", "Email", { type: "email", autoComplete: "email" })}
         {field("password", isNew ? "Password, at least 8 characters" : "Password", { type: "password", minLength: 8, autoComplete: isNew ? "new-password" : "current-password" })}
@@ -42,6 +45,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       </form>
       <p className="mt-5">{isNew ? "Already have an account? " : "New here? "}<Link className="link font-semibold" href={isNew ? "/sign-in" : "/sign-up"}>{isNew ? "Sign in" : "Create an account"}</Link></p>
       {isNew && <p className="soft mt-2 max-w-md">Trips you planned as a guest come with you.</p>}
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="unveil hidden rounded-2xl bg-mist lg:block"><img src={destination(isNew ? "Venice" : "Kyoto")!.src} alt="" className="h-full w-full object-cover" /></div>
     </main>
   );
 }

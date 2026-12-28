@@ -1,0 +1,548 @@
+{
+ "Venice": [
+  {
+   "id": "basilica-san-giorgio-maggiore-9086-2469",
+   "name": "Basilica San Giorgio Maggiore",
+   "start": "09:30",
+   "lat": 45.4295,
+   "lon": 12.343,
+   "why": "Designed by Andrea Palladio and built 1566-1610. Very nice views of Venice from the bell tower.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Basilica_di_San_Giorgio_Maggiore_a_Venezia.jpg/1920px-Basilica_di_San_Giorgio_Maggiore_a_Venezia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Basilica_di_San_Giorgio_Maggiore_a_Venezia.jpg/960px-Basilica_di_San_Giorgio_Maggiore_a_Venezia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Wikimedia Commons, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Giorgio_Maggiore_a_Venezia.jpg",
+   "then": null
+  },
+  {
+   "id": "doge-s-palace-9087-2468",
+   "name": "Doge's Palace",
+   "start": "10:35",
+   "lat": 45.4337,
+   "lon": 12.3404,
+   "why": "Don't miss the guided tour named Secret Itinerary, which will let you discover the part of the palace where the city's administration worked.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/%28Venice%29_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg/1920px-%28Venice%29_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/%28Venice%29_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg/960px-%28Venice%29_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Didier Descouens, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:(Venice)_Doge%27s_Palace_and_campanile_of_St._Mark%27s_Basilica_facing_the_sea.jpg",
+   "then": null
+  },
+  {
+   "id": "saint-mark-s-basilica-9087-2468",
+   "name": "Saint Mark's Basilica",
+   "start": "12:30",
+   "lat": 45.43453,
+   "lon": 12.33969,
+   "why": "Saint Mark's Basilica is on the Piazza San Marco and is one of the highlights of a visit to Venice.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Venezia_Basilica_di_San_Marco_Fassade_2.jpg/1920px-Venezia_Basilica_di_San_Marco_Fassade_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Venezia_Basilica_di_San_Marco_Fassade_2.jpg/960px-Venezia_Basilica_di_San_Marco_Fassade_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Zairon, Public domain",
+   "href": "https://commons.wikimedia.org/wiki/File:Venezia_Basilica_di_San_Marco_Fassade_2.jpg",
+   "then": {
+    "name": "Al Vecio Canton",
+    "start": "13:30"
+   }
+  },
+  {
+   "id": "ponte-di-rialto-9088-2467",
+   "name": "Ponte di Rialto",
+   "start": "16:55",
+   "lat": 45.43805,
+   "lon": 12.33592,
+   "why": "The bridge has become one of Venice's most recognizable icons and has a history that spans over 800 years.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Rialto_2025_4.jpg/1920px-Rialto_2025_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Rialto_2025_4.jpg/960px-Rialto_2025_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "kallerna, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Rialto_2025_4.jpg",
+   "then": null
+  },
+  {
+   "id": "san-giacomo-di-rialto-9088-2467",
+   "name": "San Giacomo di Rialto",
+   "start": "17:55",
+   "lat": 45.43851,
+   "lon": 12.33547,
+   "why": "This church is possibly the oldest church in Venice built around 421.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/San_Giacomo_di_Rialto_%28Facade%29.jpg/1920px-San_Giacomo_di_Rialto_%28Facade%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/San_Giacomo_di_Rialto_%28Facade%29.jpg/960px-San_Giacomo_di_Rialto_%28Facade%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Didier Descouens, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:San_Giacomo_di_Rialto_(Facade).jpg",
+   "then": {
+    "name": "Antico Dolo",
+    "start": "18:55"
+   }
+  }
+ ],
+ "Kyoto": [
+  {
+   "id": "ninnaji-temple-7006-27143",
+   "name": "Ninnaji Temple",
+   "start": "09:30",
+   "lat": 35.031111,
+   "lon": 135.713889,
+   "why": "Another large temple complex which is often overlooked by tourists.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Ninnaji_Kyoto07n4500.jpg/1920px-Ninnaji_Kyoto07n4500.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Ninnaji_Kyoto07n4500.jpg/960px-Ninnaji_Kyoto07n4500.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "663highland, CC BY 2.5",
+   "href": "https://commons.wikimedia.org/wiki/File:Ninnaji_Kyoto07n4500.jpg",
+   "then": null
+  },
+  {
+   "id": "ryōan-ji-7007-27144",
+   "name": "Ryōan-ji",
+   "start": "10:35",
+   "lat": 35.034444,
+   "lon": 135.718333,
+   "why": "Famous for its Zen garden, which is considered to be one of the most notable examples of the \"dry-landscape\" style.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Kare-sansui_zen_garden%2C_Ry%C5%8Dan-ji%2C_Kyoto_20190416_1.jpg/1920px-Kare-sansui_zen_garden%2C_Ry%C5%8Dan-ji%2C_Kyoto_20190416_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Kare-sansui_zen_garden%2C_Ry%C5%8Dan-ji%2C_Kyoto_20190416_1.jpg/960px-Kare-sansui_zen_garden%2C_Ry%C5%8Dan-ji%2C_Kyoto_20190416_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "DXR, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Kare-sansui_zen_garden,_Ry%C5%8Dan-ji,_Kyoto_20190416_1.jpg",
+   "then": null
+  },
+  {
+   "id": "nijō-castle-7003-27150",
+   "name": "Nijō Castle",
+   "start": "14:45",
+   "lat": 35.014167,
+   "lon": 135.7475,
+   "why": "Certainly one of the highlights of Kyoto, with fine gardens and splendid centuries-old structures.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NinomaruPalace.jpg/1920px-NinomaruPalace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NinomaruPalace.jpg/960px-NinomaruPalace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Wikimedia Commons, Public domain",
+   "href": "https://commons.wikimedia.org/wiki/File:NinomaruPalace.jpg",
+   "then": null
+  },
+  {
+   "id": "heian-shrine-7003-27156",
+   "name": "Heian Shrine",
+   "start": "17:00",
+   "lat": 35.016509,
+   "lon": 135.782454,
+   "why": "Built in 1895 in commemoration of the 1100th anniversary of Kyoto, the shrine was designed as a scaled-down replica of the original Imperial Palace.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Heian-jing%C5%AB_daigokuden.jpg/1920px-Heian-jing%C5%AB_daigokuden.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Heian-jing%C5%AB_daigokuden.jpg/960px-Heian-jing%C5%AB_daigokuden.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "KENPEI, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Heian-jing%C5%AB_daigokuden.jpg",
+   "then": null
+  },
+  {
+   "id": "nanzenji-temple-7002-27159",
+   "name": "Nanzenji Temple",
+   "start": "18:15",
+   "lat": 35.01127,
+   "lon": 135.79308,
+   "why": "With its distinctive two-story entrance gate (sanmon) and aqueduct, is another popular temple in Kyoto.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Kyoto_Nanzenji01s5s4272.jpg/1920px-Kyoto_Nanzenji01s5s4272.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Kyoto_Nanzenji01s5s4272.jpg/960px-Kyoto_Nanzenji01s5s4272.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "663highland, CC BY 2.5",
+   "href": "https://commons.wikimedia.org/wiki/File:Kyoto_Nanzenji01s5s4272.jpg",
+   "then": {
+    "name": "Toryanse",
+    "start": "19:20"
+   }
+  }
+ ],
+ "Santorini": [
+  {
+   "id": "londsa-castle-7292-5075",
+   "name": "Londsa Castle",
+   "start": "09:30",
+   "lat": 36.46017,
+   "lon": 25.37302,
+   "why": "Ruins of a Byzantine fortress that are a prominent landmark in the oldest part of town. It offers fantastic sunset views in the evening.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Thira_%28Santorini%29_-_Ia-01.jpg/1920px-Thira_%28Santorini%29_-_Ia-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Thira_%28Santorini%29_-_Ia-01.jpg/960px-Thira_%28Santorini%29_-_Ia-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Taxiarchos228, FAL",
+   "href": "https://commons.wikimedia.org/wiki/File:Thira_(Santorini)_-_Ia-01.jpg",
+   "then": null
+  },
+  {
+   "id": "armeni-bay-7292-5076",
+   "name": "Armeni Bay",
+   "start": "11:35",
+   "lat": 36.4603,
+   "lon": 25.38137,
+   "why": "Harder to reach than Amoudi Bay, and therefore far less crowded. Limited facilities, but great for a swim.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Oia_and_Armeni_01.jpg/1920px-Oia_and_Armeni_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Oia_and_Armeni_01.jpg/960px-Oia_and_Armeni_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Bernard Gagnon, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Oia_and_Armeni_01.jpg",
+   "then": null
+  },
+  {
+   "id": "the-heart-of-santorini-7275-5085",
+   "name": "The Heart of Santorini",
+   "start": "13:20",
+   "lat": 36.37569,
+   "lon": 25.42455,
+   "why": "A path leads to a heart-shaped hole in the caldera, popular for sunset sea views.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/The_Heart_of_Santorini_%283601801484%29.jpg/1920px-The_Heart_of_Santorini_%283601801484%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/The_Heart_of_Santorini_%283601801484%29.jpg/960px-The_Heart_of_Santorini_%283601801484%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Klearchos Kapoutsis from Santorini, Greece, CC BY 2.0",
+   "href": "https://commons.wikimedia.org/wiki/File:The_Heart_of_Santorini_(3601801484).jpg",
+   "then": {
+    "name": "Taverna Tzanakis",
+    "start": "14:25"
+   }
+  },
+  {
+   "id": "vlychada-beach-7268-5086",
+   "name": "Vlychada Beach",
+   "start": "17:45",
+   "lat": 36.3399,
+   "lon": 25.4311,
+   "why": "Widely considered the best beach of Thira island, with black sand.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Vlychada_Strand_06.jpg/1920px-Vlychada_Strand_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Vlychada_Strand_06.jpg/960px-Vlychada_Strand_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Olaf Tausch, CC BY 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Vlychada_Strand_06.jpg",
+   "then": null
+  }
+ ],
+ "Istanbul": [
+  {
+   "id": "ortaköy-8210-5805",
+   "name": "Ortaköy",
+   "start": "09:30",
+   "lat": 41.048056,
+   "lon": 29.023611,
+   "why": "A neighbourhood on the bank of Bosphorus with the Ortaköy Mosque, the baroque mosque under the Bosphorus Bridge.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ortak%C3%B6y_Square_and_Mosque_Istanbul_Turkey.jpg/1920px-Ortak%C3%B6y_Square_and_Mosque_Istanbul_Turkey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ortak%C3%B6y_Square_and_Mosque_Istanbul_Turkey.jpg/960px-Ortak%C3%B6y_Square_and_Mosque_Istanbul_Turkey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "flowcomm, CC BY 2.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Ortak%C3%B6y_Square_and_Mosque_Istanbul_Turkey.jpg",
+   "then": null
+  },
+  {
+   "id": "dolmabahce-palace-8208-5800",
+   "name": "Dolmabahce Palace",
+   "start": "13:00",
+   "lat": 41.039444,
+   "lon": 29.001667,
+   "why": "This lavish palace with 285 rooms and 43 halls was the admin centre for the Ottoman Empire in its last 60 years.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Dolmabahce_Istanbul_Turkey.jpg/1920px-Dolmabahce_Istanbul_Turkey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Dolmabahce_Istanbul_Turkey.jpg/960px-Dolmabahce_Istanbul_Turkey.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "flowcomm, CC BY 2.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Dolmabahce_Istanbul_Turkey.jpg",
+   "then": {
+    "name": "Bereket Döner",
+    "start": "15:10"
+   }
+  },
+  {
+   "id": "topkapı-palace-8203-5797",
+   "name": "Topkapı Palace",
+   "start": "16:45",
+   "lat": 41.013,
+   "lon": 28.984,
+   "why": "The imperial enclave of the Ottoman emperors for four centuries.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Topkap%C4%B1_-_01.jpg/1920px-Topkap%C4%B1_-_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Topkap%C4%B1_-_01.jpg/960px-Topkap%C4%B1_-_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Carlos Delgado, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Topkap%C4%B1_-_01.jpg",
+   "then": null
+  },
+  {
+   "id": "hagia-sophia-8202-5796",
+   "name": "Hagia Sophia",
+   "start": "18:45",
+   "lat": 41.0085,
+   "lon": 28.9799,
+   "why": "The third and grandest of the churches on this site, completed in 537 AD.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Hagia_Sophia_%28228968325%29.jpeg/1920px-Hagia_Sophia_%28228968325%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Hagia_Sophia_%28228968325%29.jpeg/960px-Hagia_Sophia_%28228968325%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Adli Wahid, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(228968325).jpeg",
+   "then": null
+  },
+  {
+   "id": "süleymaniye-mosque-8203-5793",
+   "name": "Süleymaniye Mosque",
+   "start": "20:00",
+   "lat": 41.0161,
+   "lon": 28.9639,
+   "why": "On top of a hill overlooking the Golden Horn, this is a magnificent mosque built by Sinan in the 1550s.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/S%C3%BCleymaniyeMosqueIstanbul_%28cropped%29.jpg/1920px-S%C3%BCleymaniyeMosqueIstanbul_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/S%C3%BCleymaniyeMosqueIstanbul_%28cropped%29.jpg/960px-S%C3%BCleymaniyeMosqueIstanbul_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Hunanuk, CC0",
+   "href": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniyeMosqueIstanbul_(cropped).jpg",
+   "then": {
+    "name": "Virginia Angus Steakhouse",
+    "start": "21:00"
+   }
+  }
+ ],
+ "Lisbon": [
+  {
+   "id": "praça-do-comércio-7742--1827",
+   "name": "Praça do Comércio",
+   "start": "09:30",
+   "lat": 38.7075,
+   "lon": -9.136389,
+   "why": "This magnificent plaza, facing the river, is the beginning of Lisboa's downtown.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Estatua_de_Don_Jos%C3%A9_I%2C_Plaza_del_Comercio%2C_Lisboa%2C_Portugal%2C_2012-05-12%2C_DD_05.JPG/1920px-Estatua_de_Don_Jos%C3%A9_I%2C_Plaza_del_Comercio%2C_Lisboa%2C_Portugal%2C_2012-05-12%2C_DD_05.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Estatua_de_Don_Jos%C3%A9_I%2C_Plaza_del_Comercio%2C_Lisboa%2C_Portugal%2C_2012-05-12%2C_DD_05.JPG/960px-Estatua_de_Don_Jos%C3%A9_I%2C_Plaza_del_Comercio%2C_Lisboa%2C_Portugal%2C_2012-05-12%2C_DD_05.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Diego Delso, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Estatua_de_Don_Jos%C3%A9_I,_Plaza_del_Comercio,_Lisboa,_Portugal,_2012-05-12,_DD_05.JPG",
+   "then": null
+  },
+  {
+   "id": "igreja-do-carmo-7742--1828",
+   "name": "Igreja do Carmo",
+   "start": "11:40",
+   "lat": 38.712,
+   "lon": -9.14057,
+   "why": "The hilltop church of the former convent of Carmo is a towering memorial of the 1755 earthquake, which made the roof of the church collapse.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Convento_do_Carmo_%2820512118802%29.jpg/1920px-Convento_do_Carmo_%2820512118802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Convento_do_Carmo_%2820512118802%29.jpg/960px-Convento_do_Carmo_%2820512118802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Singa Hitam, CC BY 2.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Convento_do_Carmo_(20512118802).jpg",
+   "then": {
+    "name": "Restaurante Sacramento do Chiado",
+    "start": "12:40"
+   }
+  },
+  {
+   "id": "aqueduto-das-aguas-livres-7744--1832",
+   "name": "Aqueduto das Aguas Livres",
+   "start": "14:15",
+   "lat": 38.7223,
+   "lon": -9.1591,
+   "why": "This is a historic aqueduct in the city of Lisbon, Portugal.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Aqueduto_das_%C3%81guas_Livres2.JPG/1920px-Aqueduto_das_%C3%81guas_Livres2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Aqueduto_das_%C3%81guas_Livres2.JPG/960px-Aqueduto_das_%C3%81guas_Livres2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Lijealso, CC BY 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Aqueduto_das_%C3%81guas_Livres2.JPG",
+   "then": null
+  },
+  {
+   "id": "ponte-25-de-abril-7738--1835",
+   "name": "Ponte 25 de Abril",
+   "start": "15:35",
+   "lat": 38.68975,
+   "lon": -9.177194,
+   "why": "Opened in 1966 to connect Lisbon with the Setubal peninsula.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/25_De_Abril_Bridge_%28226290561%29.jpeg/1920px-25_De_Abril_Bridge_%28226290561%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/25_De_Abril_Bridge_%28226290561%29.jpeg/960px-25_De_Abril_Bridge_%28226290561%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Mike, CC BY 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:25_De_Abril_Bridge_(226290561).jpeg",
+   "then": null
+  },
+  {
+   "id": "mosteiro-dos-jerónimos-7740--1841",
+   "name": "Mosteiro dos Jerónimos",
+   "start": "16:55",
+   "lat": 38.69832,
+   "lon": -9.20665,
+   "why": "The monastery was built in the 16th century and is an outstanding example of the Portuguese late Gothic Manueline style.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/1502_legte_K%C3%B6nig_Manuel_I._den_Grundstein_f%C3%BCr_das_Hieronymus_Kloster_in_Lissabon._06.jpg/1920px-1502_legte_K%C3%B6nig_Manuel_I._den_Grundstein_f%C3%BCr_das_Hieronymus_Kloster_in_Lissabon._06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/1502_legte_K%C3%B6nig_Manuel_I._den_Grundstein_f%C3%BCr_das_Hieronymus_Kloster_in_Lissabon._06.jpg/960px-1502_legte_K%C3%B6nig_Manuel_I._den_Grundstein_f%C3%BCr_das_Hieronymus_Kloster_in_Lissabon._06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Holger Uwe Schmitt, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:1502_legte_K%C3%B6nig_Manuel_I._den_Grundstein_f%C3%BCr_das_Hieronymus_Kloster_in_Lissabon._06.jpg",
+   "then": {
+    "name": "Taberna dos Ferreiros",
+    "start": "18:30"
+   }
+  }
+ ],
+ "Singapore": [
+  {
+   "id": "thian-hock-keng-temple-256-20770",
+   "name": "Thian Hock Keng Temple",
+   "start": "09:30",
+   "lat": 1.281056,
+   "lon": 103.847528,
+   "why": "The oldest Chinese temple in Singapore, built by the Hokkien community, dating back to 1821.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Singapore_Tempel_Thian_Hock_Keng_1.jpg/1920px-Singapore_Tempel_Thian_Hock_Keng_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Singapore_Tempel_Thian_Hock_Keng_1.jpg/960px-Singapore_Tempel_Thian_Hock_Keng_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Zairon, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Singapore_Tempel_Thian_Hock_Keng_1.jpg",
+   "then": null
+  },
+  {
+   "id": "st-andrew-s-cathedral-258-20770",
+   "name": "St Andrew's Cathedral",
+   "start": "10:50",
+   "lat": 1.292083,
+   "lon": 103.852028,
+   "why": "Singapore's Anglican cathedral and arguably the most impressive looking church in Singapore. Restoration of the historic nave was completed in 2024.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/St_Andrew%27s_Cathedral%2C_Singapore_2012.JPG/1920px-St_Andrew%27s_Cathedral%2C_Singapore_2012.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/St_Andrew%27s_Cathedral%2C_Singapore_2012.JPG/960px-St_Andrew%27s_Cathedral%2C_Singapore_2012.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Flaming Ferrari ., CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:St_Andrew%27s_Cathedral,_Singapore_2012.JPG",
+   "then": null
+  },
+  {
+   "id": "cathedral-of-the-good-shepherd-259-20770",
+   "name": "Cathedral of the Good Shepherd",
+   "start": "11:55",
+   "lat": 1.295961,
+   "lon": 103.851311,
+   "why": "Singapore's Roman Catholic cathedral, the oldest Roman Catholic church in Singapore, and also home to Singapore's oldest working pipe organ.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Cathedral_of_the_Good_Shepherd%2C_Singapore_%282023%29_-_img_01.jpg/1920px-Cathedral_of_the_Good_Shepherd%2C_Singapore_%282023%29_-_img_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Cathedral_of_the_Good_Shepherd%2C_Singapore_%282023%29_-_img_01.jpg/960px-Cathedral_of_the_Good_Shepherd%2C_Singapore_%282023%29_-_img_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Chainwit., CC BY 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Cathedral_of_the_Good_Shepherd,_Singapore_(2023)_-_img_01.jpg",
+   "then": {
+    "name": "Carnivore Brazilian Churrascaria",
+    "start": "12:55"
+   }
+  },
+  {
+   "id": "national-museum-of-singapore-259-20770",
+   "name": "National Museum of Singapore",
+   "start": "14:15",
+   "lat": 1.29672,
+   "lon": 103.849,
+   "why": "Formerly Singapore History Museum, it has been refurbished from top to bottom and a new wing was added.",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/National_Museum_of_Singapore_2%2C_Aug_06.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "small": "https://upload.wikimedia.org/wikipedia/commons/d/dc/National_Museum_of_Singapore_2%2C_Aug_06.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "credit": "User:Sengkang, Copyrighted free use",
+   "href": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Singapore_2,_Aug_06.JPG",
+   "then": null
+  },
+  {
+   "id": "sultan-mosque-260-20772",
+   "name": "Sultan Mosque",
+   "start": "16:30",
+   "lat": 1.30214,
+   "lon": 103.859,
+   "why": "The largest and one of the oldest mosques in Singapore, the building is easily identified thanks to its golden domes.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Masjid_Sultan%2C_Singapore_%282023_June%29_-_img_07.jpg/1920px-Masjid_Sultan%2C_Singapore_%282023_June%29_-_img_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Masjid_Sultan%2C_Singapore_%282023_June%29_-_img_07.jpg/960px-Masjid_Sultan%2C_Singapore_%282023_June%29_-_img_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Chainwit., CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Masjid_Sultan,_Singapore_(2023_June)_-_img_07.jpg",
+   "then": null
+  }
+ ],
+ "Jaipur": [
+  {
+   "id": "city-palace-5385-15165",
+   "name": "City Palace",
+   "start": "10:35",
+   "lat": 26.9255,
+   "lon": 75.8236,
+   "why": "An imposing blend of traditional Rajput and Mughal architecture. It is a vast palace complex occupying nearly one-seventh of the Pink City.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Jaipur_03-2016_22_City_Palace_complex.jpg/1920px-Jaipur_03-2016_22_City_Palace_complex.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Jaipur_03-2016_22_City_Palace_complex.jpg/960px-Jaipur_03-2016_22_City_Palace_complex.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "A.Savin, FAL",
+   "href": "https://commons.wikimedia.org/wiki/File:Jaipur_03-2016_22_City_Palace_complex.jpg",
+   "then": null
+  },
+  {
+   "id": "jantar-mantar-5385-15165",
+   "name": "Jantar Mantar",
+   "start": "12:30",
+   "lat": 26.924722,
+   "lon": 75.825,
+   "why": "This UNESCO world heritage site is the largest of five astronomical observatories built by Maharaja Jai Singh.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Jantar_Mantar_at_Jaipur.jpg/1920px-Jantar_Mantar_at_Jaipur.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Jantar_Mantar_at_Jaipur.jpg/960px-Jantar_Mantar_at_Jaipur.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Knowledge Seeker, Public domain",
+   "href": "https://commons.wikimedia.org/wiki/File:Jantar_Mantar_at_Jaipur.jpg",
+   "then": {
+    "name": "LMB",
+    "start": "13:35"
+   }
+  },
+  {
+   "id": "hawa-mahal-5385-15165",
+   "name": "Hawa Mahal",
+   "start": "15:00",
+   "lat": 26.924,
+   "lon": 75.82672,
+   "why": "Built in 1799 by Maharaja Sawai Singh as part of City Palace, it was an extension of the Zenana (women's) chamber.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/1920px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/960px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Chainwit., CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg",
+   "then": null
+  },
+  {
+   "id": "albert-hall-museum-5382-15164",
+   "name": "Albert Hall Museum",
+   "start": "16:20",
+   "lat": 26.9118,
+   "lon": 75.8195,
+   "why": "A fine example of Indo-Saracenic architecture, this building was designed by Sir Samuel Swinton Jacob and was opened as public museum in 1887.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Albert_Hall_museum%2C_Jaipur.jpg/1920px-Albert_Hall_museum%2C_Jaipur.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Albert_Hall_museum%2C_Jaipur.jpg/960px-Albert_Hall_museum%2C_Jaipur.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Anjaliup79, CC BY-SA 4.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Albert_Hall_museum,_Jaipur.jpg",
+   "then": null
+  },
+  {
+   "id": "birla-mandir-aka-the-marble-temple-5378-15163",
+   "name": "Birla Mandir",
+   "start": "18:30",
+   "lat": 26.892161,
+   "lon": 75.81553,
+   "why": "This is a relatively new temple made of white marble with beautiful carvings.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Jaipur_-_Birla_Temple_%287122464805%29.jpg/1920px-Jaipur_-_Birla_Temple_%287122464805%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Jaipur_-_Birla_Temple_%287122464805%29.jpg/960px-Jaipur_-_Birla_Temple_%287122464805%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Jean-Marc Astesana from Voisins le Bretonneux, France, CC BY-SA 2.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Jaipur_-_Birla_Temple_(7122464805).jpg",
+   "then": {
+    "name": "Steam",
+    "start": "19:40"
+   }
+  }
+ ],
+ "Prague": [
+  {
+   "id": "municipal-house-10018-2886",
+   "name": "Municipal House",
+   "start": "09:30",
+   "lat": 50.08762,
+   "lon": 14.42824,
+   "why": "The Obecní dům was built near the Powder Tower, a storage place for gunpowder and a major trade route entry into the city.",
+   "src": "https://upload.wikimedia.org/wikipedia/commons/4/41/Prag_obecni_d%C3%BBm_gemeindehaus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "small": "https://upload.wikimedia.org/wikipedia/commons/4/41/Prag_obecni_d%C3%BBm_gemeindehaus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "credit": "Hans Peter Schaefer, http://www.reserv-a-rt.de, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Prag_obecni_d%C3%BBm_gemeindehaus.jpg",
+   "then": null
+  },
+  {
+   "id": "old-town-square-10018-2884",
+   "name": "Old Town Square",
+   "start": "10:35",
+   "lat": 50.0875,
+   "lon": 14.421389,
+   "why": "The center of the eventful history of Prague. The Gothic, Renaissance and Baroque buildings were preserved here.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Prague_old_town_square_panorama.jpg/1920px-Prague_old_town_square_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Prague_old_town_square_panorama.jpg/960px-Prague_old_town_square_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Estec GmbH, Billig Hotel in Prag, CC BY 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Prague_old_town_square_panorama.jpg",
+   "then": null
+  },
+  {
+   "id": "spanish-synagogue-10018-2884",
+   "name": "Spanish Synagogue",
+   "start": "14:25",
+   "lat": 50.090361,
+   "lon": 14.420833,
+   "why": "Named after the Sephardic Jews who built a previous synagogue on this site.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Spanish_Synagogue.jpg/1920px-Spanish_Synagogue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Spanish_Synagogue.jpg/960px-Spanish_Synagogue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Chmee2, CC BY-SA 3.0",
+   "href": "https://commons.wikimedia.org/wiki/File:Spanish_Synagogue.jpg",
+   "then": null
+  },
+  {
+   "id": "charles-bridge-10017-2882",
+   "name": "Charles Bridge",
+   "start": "16:30",
+   "lat": 50.086447,
+   "lon": 14.411856,
+   "why": "Connects the Old Town with Lesser Town. Commissioned by Czech king and Holy Roman Emperor Charles IV and constructed between 1357 and 1402.",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Prague_07-2016_View_from_Petrinska_Tower_img2.jpg/1920px-Prague_07-2016_View_from_Petrinska_Tower_img2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "small": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Prague_07-2016_View_from_Petrinska_Tower_img2.jpg/960px-Prague_07-2016_View_from_Petrinska_Tower_img2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "A.Savin, FAL",
+   "href": "https://commons.wikimedia.org/wiki/File:Prague_07-2016_View_from_Petrinska_Tower_img2.jpg",
+   "then": {
+    "name": "Five Rivers",
+    "start": "18:30"
+   }
+  }
+ ]
+}

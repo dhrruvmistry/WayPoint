@@ -14,8 +14,12 @@ export function setTheme(theme: Theme, from?: { x: number; y: number }) {
   };
   if (!document.startViewTransition || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
   const r = Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y));
-  document.startViewTransition(apply).ready.then(() =>
-    document.documentElement.animate(
+  const root = document.documentElement;
+  root.dataset.switching = ""; // tells the styles that this is not a page change
+  const change = document.startViewTransition(apply);
+  change.finished.finally(() => delete root.dataset.switching);
+  change.ready.then(() =>
+    root.animate(
       { clipPath: [`circle(0 at ${from.x}px ${from.y}px)`, `circle(${r}px at ${from.x}px ${from.y}px)`] },
       { duration: 700, easing: "cubic-bezier(0.65, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" },
     )).catch(() => {});

@@ -17,9 +17,9 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
   const hop = next ? travel(s, next) : null;
   return (
     <Reorder.Item as="li" value={s} dragListener={false} dragControls={controls} className="relative list-none bg-page" whileDrag={{ scale: 1.02, zIndex: 20 }}>
-      <div className={`rise group/stop -mx-2 grid grid-cols-[3.6rem_minmax(0,1fr)] gap-x-3 rounded-xl px-2 py-3 transition-colors hover:bg-tint ${live ? "bg-tint" : ""}`} style={{ "--i": index } as React.CSSProperties}>
-        <div className="flex flex-col items-center gap-2 pt-0.5">
-          <span className="font-semibold leading-none">{s.start}</span>
+      <div className={`rise group/stop -mx-3 grid grid-cols-[3.4rem_minmax(0,1fr)] gap-x-3 rounded-2xl p-3 transition-colors duration-300 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-4 ${live || open ? "bg-mist" : "hover:bg-mist"}`} style={{ "--i": index } as React.CSSProperties}>
+        <div className="flex flex-col items-start gap-2.5 pt-1">
+          <span className="title text-lg leading-none">{s.start}</span>
           {readOnly ? <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm font-semibold text-page">{index + 1}</span> : (
             <button className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm font-semibold text-page" aria-pressed={!!s.done} title={s.done ? "Done" : "Mark done"} onClick={() => on.onChange({ ...s, done: !s.done })}>
               {s.done ? <Check size={16} strokeWidth={3.5} /> : index + 1}
@@ -29,21 +29,29 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
         </div>
         <div className="flex min-w-0 gap-3">
           <button className="min-w-0 flex-1 text-left" aria-expanded={open} onClick={on.onOpen}>
-            <span className={`title block text-lg leading-snug ${s.done ? "line-through opacity-75" : ""}`}>{s.name}</span>
-            <span className="soft block text-[0.95rem]">{KIND_NAMES[s.kind]}, {hoursText(s.minutes / 60)}{s.cost !== null && `, ${s.cost ? `about ${money(s.cost, currency)} each` : "free"}`}</span>
-            {s.why && <span className={`mt-1 max-w-prose ${open ? "block" : "line-clamp-2"}`}>{s.why}</span>}
-            {s.note && !open && <span className="mt-1.5 block font-semibold italic">{s.note}</span>}
+            <span className={`title block text-[1.35rem] !leading-[1.15] ${s.done ? "line-through opacity-75" : ""}`}>{s.name}</span>
+            <span className="soft mt-1 block text-[0.95rem]">{KIND_NAMES[s.kind]}, {hoursText(s.minutes / 60)}{s.cost !== null && `, ${s.cost ? `about ${money(s.cost, currency)} each` : "free"}`}</span>
+            {s.why && <span className={`mt-2 max-w-prose ${open ? "block" : "line-clamp-2"}`}>{s.why}</span>}
+            {s.note && !open && <span className="mt-1.5 block font-semibold">{s.note}</span>}
           </button>
-          {s.image && (
+          {s.image && !open && (
             // Photos come straight from Wikimedia Commons at the size asked for.
-            // eslint-disable-next-line @next/next/no-img-element
-            <span className="h-20 w-20 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-32"><img src={photo(s.image, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-arrive group-hover/stop:scale-110" onError={(e) => { e.currentTarget.parentElement!.style.display = "none"; }} /></span>
+            <span className="unveil h-24 w-24 shrink-0 rounded-xl sm:h-32 sm:w-48" style={{ "--i": index } as React.CSSProperties}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo(s.image, 480)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 ease-arrive group-hover/stop:scale-110" onError={(e) => { e.currentTarget.parentElement!.style.display = "none"; }} />
+            </span>
           )}
           {!readOnly && <button className="no-print hidden h-11 w-8 shrink-0 cursor-grab touch-none place-items-center opacity-70 sm:grid" aria-hidden tabIndex={-1} onPointerDown={(e) => controls.start(e)}><GripVertical size={20} /></button>}
         </div>
 
         {open && (
-          <div className="col-start-2 mt-3 space-y-3 pr-3">
+          <div className="reveal-down col-span-2 mt-4 space-y-4 sm:col-span-1 sm:col-start-2">
+            {s.image && (
+              <div className="unveil aspect-[16/10] rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo(s.image, 1280)} alt={s.name} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.parentElement!.style.display = "none"; }} />
+              </div>
+            )}
             <dl className="soft space-y-0.5 text-[0.95rem]">
               {s.hours && <div><dt className="inline font-bold">Open: </dt><dd className="inline">{s.hours}</dd></div>}
               {s.price && <div><dt className="inline font-bold">Price: </dt><dd className="inline">{s.price}</dd></div>}
@@ -83,7 +91,7 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
           </div>
         )}
       </div>
-      {hop && <p className="soft flex items-center gap-2 pb-1 pl-[4.35rem] text-[0.95rem]">{hop.walk ? <Footprints size={16} /> : <Bus size={16} />}{Math.max(1, hop.minutes)} min {hop.walk ? "walk" : "by transport"}</p>}
+      {hop && <p className="soft flex items-center gap-2 py-1.5 pl-[4.15rem] text-[0.95rem] sm:pl-20">{hop.walk ? <Footprints size={16} /> : <Bus size={16} />}{Math.max(1, hop.minutes)} min {hop.walk ? "walk" : "by transport"}</p>}
     </Reorder.Item>
   );
 }

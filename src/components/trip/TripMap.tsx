@@ -32,6 +32,8 @@ export default function TripMap({ ref, stops, centre, theme, active, onPick, onF
         m.addControl(new lib.NavigationControl({ visualizePitch: true }), "bottom-right");
         map.current = m;
         m.on("load", () => {
+          // The credits fold into their button once they have been read.
+          setTimeout(() => box.current?.querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"), 5000);
           const line = (id: string, color: string, width: number) =>
             m.addLayer({ id, type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": color, "line-width": width } });
           m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });

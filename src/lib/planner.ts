@@ -10,14 +10,17 @@ export type Place = Point & {
 const bare = (name: string) =>
   name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(.*?\)|,.*$/g, "").replace(/\b(the|temple|shrine|church|cathedral|castle|palace|museum|park|garden|gardens|of|and)\b/g, "").replace(/[^\p{L}\p{N}]/gu, "");
 
-/** Drops second listings of one place, such as "Kinkaku-ji" and "Kinkaku-ji Temple". The first in the list wins. */
+/** Drops second listings of one place, such as "Kinkaku-ji" and "Kinkaku-ji Temple", or two names over one photo. The first in the list wins. */
 export function withoutTwins(list: Place[]): Place[] {
-  const seen = new Map<string, Place[]>();
+  const seen = new Map<string, Place[]>(), kept: { key: string; p: Place }[] = [];
   return list.filter((p) => {
-    const key = bare(p.name) || p.name;
-    const same = seen.get(key);
-    if (same?.some((s) => distanceKm(s, p) < 0.6)) return false;
-    if (same) same.push(p); else seen.set(key, [p]);
+    const keys = [bare(p.name) || p.name, ...(p.image ? [`photo ${p.image}`] : [])];
+    if (keys.some((k) => seen.get(k)?.some((s) => distanceKm(s, p) < 0.6))) return false;
+    // "Holyrood Palace" and "Abbey and Palace of Holyroodhouse": one name inside the other, on the same spot.
+    const key = keys[0], inside = (a: string, b: string) => a.length >= 6 && b.includes(a);
+    if (kept.some((k) => k.p.kind === p.kind && (inside(k.key, key) || inside(key, k.key)) && distanceKm(k.p, p) < 0.2)) return false;
+    kept.push({ key, p });
+    for (const k of keys) seen.set(k, [...(seen.get(k) ?? []), p]);
     return true;
   });
 }
@@ -120,7 +123,7 @@ type Options = { days: number; city: number; cityName: string; interests: readon
 
 /** Builds the days of one city by hand: famous places first, each day kept to one part of town. */
 export function planCity(places: Place[], centre: Point, o: Options): Day[] {
-  const near = places.filter((p) => distanceKm(p, centre) < 40);
+  const near = places.filter((p) => distanceKm(p, centre) < 40 && p.name.trim().toLowerCase() !== o.cityName.toLowerCase()); // the city itself is not a stop
   const rank = new Map(near.map((p) => [p, worth(p, o.interests) - distanceKm(p, centre) * 0.09]));
   const byRank = (a: Place, b: Place) => rank.get(b)! - rank.get(a)!;
   const sights = near.filter((p) => p.kind === "see" || p.kind === "do" || (p.kind === "buy" && o.interests.includes("Shopping"))).sort(byRank);

@@ -2,10 +2,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { searchAnywhere, searchCities, type City, type KnownCity } from "@/lib/city";
 
-type Props = { cities: KnownCity[]; onPick: (c: City) => void; label: string; placeholder: string; className?: string; autoFocus?: boolean; onCancel?: () => void; big?: boolean };
+type Props = { cities: KnownCity[]; onPick: (c: City) => void; label: string; placeholder: string; className?: string; autoFocus?: boolean; onCancel?: () => void; bare?: boolean };
 
 /** Finds a city as you type: ours first, then anywhere on Earth. */
-export function CityInput({ cities, onPick, label, placeholder, className = "", autoFocus, onCancel, big }: Props) {
+export function CityInput({ cities, onPick, label, placeholder, className = "", autoFocus, onCancel, bare }: Props) {
   const id = useId();
   const [text, setText] = useState("");
   const [far, setFar] = useState<{ for: string; found: City[] }>({ for: "", found: [] });
@@ -34,7 +34,7 @@ export function CityInput({ cities, onPick, label, placeholder, className = "", 
       <input
         ref={input} value={text} placeholder={placeholder} aria-label={label} autoFocus={autoFocus} autoComplete="off" spellCheck={false} enterKeyHint="go"
         role="combobox" aria-expanded={show && options.length > 0} aria-controls={`${id}-list`} aria-activedescendant={show && options[at] ? `${id}-${at}` : undefined} aria-autocomplete="list"
-        className={`field font-normal ${big ? "!min-h-13 text-lg" : ""}`}
+        className={bare ? "w-full bg-transparent outline-none placeholder:text-ink/70" : "field font-normal"}
         onChange={(e) => { setText(e.target.value); setAt(0); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
@@ -43,15 +43,15 @@ export function CityInput({ cities, onPick, label, placeholder, className = "", 
           else if (e.key === "Escape") { setText(""); setOpen(false); onCancel?.(); }
         }}
       />
-      <ul id={`${id}-list`} role="listbox" aria-label={label} hidden={!show || !options.length} className="panel absolute left-0 top-full z-40 mt-2 w-full min-w-72 max-w-md overflow-hidden rounded-xl p-1.5 font-normal shadow-[0_18px_40px_-12px_rgb(0_0_0/0.45),0_0_0_1px_var(--color-line)]">
+      <ul id={`${id}-list`} role="listbox" aria-label={label} hidden={!show || !options.length} className={`reveal-down absolute bottom-full z-40 ${bare ? "-left-4 mb-11" : "left-0 mb-3"} w-full min-w-72 max-w-md overflow-hidden rounded-xl bg-panel p-1.5 font-normal text-ink shadow-[0_24px_60px_-16px_rgb(0_0_0/0.5),0_0_0_1px_var(--color-line)]`}>
         {options.map((c, i) => (
           <li key={`${c.name}${c.lat}`} id={`${id}-${i}`} role="option" aria-selected={i === at} onPointerDown={(e) => { e.preventDefault(); pick(c); }} onPointerMove={() => setAt(i)}
-            className="flex cursor-pointer items-baseline justify-between gap-4 rounded-lg px-3 py-2.5 text-base aria-selected:bg-tint">
+            className="flex cursor-pointer items-baseline justify-between gap-4 rounded-lg px-3 py-2.5 text-base aria-selected:bg-mist">
             <span className="min-w-0 truncate"><span className="font-semibold">{c.name}</span> <span className="soft">{c.country}</span></span><span className="soft text-sm">{c.code}</span>
           </li>
         ))}
       </ul>
-      {empty && <p role="status" className="panel absolute left-0 top-full z-40 mt-2 rounded-xl px-4 py-3 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.45)] text-base">No place called “{text.trim()}”. Check the spelling.</p>}
+      {empty && <p role="status" className="absolute bottom-full left-0 z-40 mb-11 rounded-xl bg-panel px-4 py-3 text-base text-ink shadow-[0_24px_60px_-16px_rgb(0_0_0/0.5)]">No place called “{text.trim()}”. Check the spelling.</p>}
     </div>
   );
 }

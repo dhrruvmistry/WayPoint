@@ -4,9 +4,9 @@ Pick a city and get a plan for every day of your trip, built from real places, w
 
 **[Try it live](https://waypoint-globe.vercel.app)**. You don't need an account.
 
-![Moving the cursor over a street map uncovers the aerial photo beneath it](docs/hero.gif)
+![Scrolling through a day in Venice, one stop opening into the next](docs/day.png)
 
-The street map on the home page opens onto an aerial photo of the same streets wherever your cursor goes.
+Scroll the home page and you walk through a day in the city you picked: each photo opens into the next stop while the clock and the route move along.
 
 ## What it does
 
@@ -20,10 +20,10 @@ The street map on the home page opens onto an aerial photo of the same streets w
 
 | | |
 |---|---|
-| ![The home page in light mode](docs/hero-light.png) | ![The home page in dark mode, over Amsterdam](docs/hero-dark.png) |
-| ![Setting up a trip](docs/form.png) | ![A planned day](docs/trip.png) |
+| ![The home page, with Kyoto showing through a photo of Venice](docs/home.png) | ![A trip's cover](docs/trip.png) |
+| ![Setting up a trip in dark mode](docs/form.png) | ![A planned day beside its map](docs/plan.png) |
 
-<p><img src="docs/phone-home.png" width="260" alt="The home page on a phone"> <img src="docs/phone-day.png" width="260" alt="A day's plan on a phone"></p>
+<p><img src="docs/phone-home.png" width="240" alt="The home page on a phone"> <img src="docs/phone-day.png" width="240" alt="A day in Venice on a phone"> <img src="docs/phone-trip.png" width="240" alt="A trip on a phone"></p>
 
 ## How it works
 
@@ -31,9 +31,11 @@ The street map on the home page opens onto an aerial photo of the same streets w
 
 **The AI is optional, and can't invent places.** With a Gemini key, the model picks from a numbered list of real places and writes the reasons. Anything not on the list is dropped, and if the model fails the planner's own version is used. The live site runs on the planner alone unless a key is set.
 
-**The home page.** Two hidden MapLibre maps draw the same few streets, one from OpenStreetMap data and one from government aerial photos. A WebGL2 shader lays one over the other. A second shader keeps the trail your cursor leaves, lets it drift and closes it again. The headline is drawn by the shader too, so its letters turn white where the photo shows.
+**The home page.** A WebGL2 shader lays one city's photo over another. A second shader keeps the trail your cursor leaves, and the next city shows through it, always framed on its best part. Click, and that photo spreads over the screen.
 
-**Without WebGL**, or for anyone who prefers less motion, the page falls back to plain type and the planner works the same.
+**The walk through a day.** One number, how far you have scrolled, sets every photo, caption, the clock and the route drawn to scale, so scrolling back plays it all in reverse. It works for any city with enough good photos, using the same planner as a real trip.
+
+**Moving between pages** uses React's view transitions: a trip's photo grows from the list into its page. Anyone who prefers less motion gets simple changes instead, and the planner works without WebGL.
 
 Built with Next.js, React, TypeScript, WebGL2, MapLibre, Tailwind, Drizzle, Postgres and Better Auth.
 
@@ -50,8 +52,8 @@ npm run guide -- enwikivoyage-latest-pages-articles.xml.bz2
 npm run dev
 ```
 
-`npm test` runs the tests. `npm run try -- Lisbon 3` prints a plan in the terminal.
+`npm test` runs the tests. `npm run try -- Lisbon 3` prints a plan in the terminal. `npm run days` replans the sample days on the home page.
 
 ## Data
 
-Places from [Wikivoyage](https://www.wikivoyage.org) (CC BY-SA 4.0), photos from Wikimedia Commons, maps by [OpenFreeMap](https://openfreemap.org) and OpenStreetMap, weather by [Open-Meteo](https://open-meteo.com), rates by [Exchange Rate API](https://www.exchangerate-api.com). Aerial photos by [ICGC](https://www.icgc.cat) (Barcelona), [PDOK, Beeldmateriaal Nederland](https://www.pdok.nl) (Amsterdam), [IGN](https://geoservices.ign.fr) (Paris) and [basemap.at](https://basemap.at) (Vienna).
+Places from [Wikivoyage](https://www.wikivoyage.org) (CC BY-SA 4.0), photos from Wikimedia Commons, maps by [OpenFreeMap](https://openfreemap.org) and OpenStreetMap, weather by [Open-Meteo](https://open-meteo.com), rates by [Exchange Rate API](https://www.exchangerate-api.com). Each photo's author is credited beside it or at the foot of the page.

@@ -1,89 +1,97 @@
 "use client";
-import { ArrowLeft, Dices, X } from "lucide-react";
+import { Dices, SlidersHorizontal, X } from "lucide-react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { homeCity, loadCities, type City, type KnownCity } from "@/lib/city";
+import { DESTINATIONS, destination, type Cover } from "@/lib/destinations";
 import { distanceKm, flightHours, hoursText } from "@/lib/geo";
-import { HERO } from "@/lib/hero";
 import { CURRENCIES } from "@/lib/money";
-import { useTheme } from "@/lib/theme";
 import { addDays, INTERESTS, MAX_CITIES, MAX_DAYS, PACES, placeNames, tripDays, type Interest, type Leg, type Pace } from "@/lib/trip";
 import { CityInput } from "./CityInput";
-import type { RouteHandle } from "./RouteMap";
+import { DayWalk } from "./DayWalk";
+import { Roll } from "./Roll";
 
-const Reveal = dynamic(() => import("./Reveal"), { ssr: false });
-const RouteMap = dynamic(() => import("./RouteMap"), { ssr: false });
-const HEADLINE = ["Every trip", "starts as", "a map"];
+const PhotoReveal = dynamic(() => import("./PhotoReveal"), { ssr: false });
 const today = () => new Date().toLocaleDateString("en-CA");
 const guessCurrency = (c: City) => ({ IN: "INR", US: "USD", GB: "GBP", AE: "AED", AU: "AUD", CA: "CAD", CH: "CHF", JP: "JPY", SG: "SGD" })[c.iso] ?? "EUR";
+const plain = ({ name, country, iso, lat, lon, tz, code }: City): City => ({ name, country, iso, lat, lon, tz, code });
+const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 export function Home() {
   const router = useRouter();
-  const theme = useTheme();
-  const route = useRef<RouteHandle>(null);
-  const words = useRef<HTMLHeadingElement>(null);
   const [cities, setCities] = useState<KnownCity[]>([]);
-  const [hero, setHero] = useState(0);
-  const [drawn, setDrawn] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<Cover | null>(DESTINATIONS[0]);
+  const [at, setAt] = useState(0); // which of our own cities was shown last
+  const [hover, setHover] = useState<number | null>(null);
+  const [wide, setWide] = useState(1);
+  const [more, setMore] = useState(false);
   const [planning, setPlanning] = useState(false);
+  const [tripId, setTripId] = useState<string | null>(null);
 
   const [origin, setOrigin] = useState<City | null>(null);
   const [legs, setLegs] = useState<Leg[]>([]);
-  const [editing, setEditing] = useState<"origin" | "next" | null>(null);
+  const [editing, setEditing] = useState<"where" | "origin" | "next" | null>(null);
   const [startDate, setStartDate] = useState("");
   const [people, setPeople] = useState(2);
   const [currency, setCurrency] = useState("EUR");
   const [budget, setBudget] = useState("");
   const [interests, setInterests] = useState<Interest[]>(["Culture", "Food"]);
   const [pace, setPace] = useState<Pace>("Steady");
-  const [tripId, setTripId] = useState<string | null>(null);
-  const picked = legs.length > 0;
-  const stops = useMemo(() => (origin ? [origin, ...legs.map((l) => l.city)] : []), [origin, legs]);
+
+  const count = DESTINATIONS.length;
+  const peek = hover ?? (at + 1) % count;
+  const find = useCallback((i: number) => cities.find((c) => c.name === DESTINATIONS[i].name && c.country === DESTINATIONS[i].country), [cities]);
 
   useEffect(() => {
     loadCities().then((list) => {
-      const home = homeCity(list);
+      const home = homeCity(list), first = list.find((c) => c.name === DESTINATIONS[0].name)!;
       setCities(list);
-      setOrigin(home);
+      setOrigin(plain(home));
       setCurrency(guessCurrency(home));
       setStartDate(addDays(today(), 21));
+      setLegs((l) => (l.length ? l : [{ city: plain(first), days: 4 }]));
     }).catch(() => toast.error("The list of cities didn't load. Refresh the page to try again."));
   }, []);
 
-  const add = useCallback((city: City) => {
-    setEditing(null);
-    setLegs((all) => {
-      if (all.at(-1)?.city.name === city.name) return all;
-      if (all.length >= MAX_CITIES || tripDays(all) >= MAX_DAYS) { toast(`A trip can have up to ${MAX_CITIES} cities and ${MAX_DAYS} days.`); return all; }
-      return [...all, { city, days: Math.min(all.length ? 2 : 4, MAX_DAYS - tripDays(all)) }];
-    });
+  /* The photo behind the page follows the city. */
+  const looking = useRef("");
+  const show = useCallback((city: City) => {
+    looking.current = city.name;
+    const i = DESTINATIONS.findIndex((d) => d === destination(city.name, city.country));
+    if (i >= 0) { setAt(i); setHover(null); setView(DESTINATIONS[i]); return; }
+    fetch(`/api/cover?${new URLSearchParams({ name: city.name, country: city.country, lat: String(city.lat), lon: String(city.lon) })}`)
+      .then((r) => r.json()).then((b: { cover?: Cover | null }) => b.cover ?? null).catch(() => null)
+      .then((cover) => { if (looking.current === city.name) setView(cover); });
   }, []);
-  const plain = ({ name, country, iso, lat, lon, tz, code }: City): City => ({ name, country, iso, lat, lon, tz, code });
-
+  const goTo = useCallback((city: City) => {
+    setEditing(null);
+    setLegs((l) => [{ city: plain(city), days: l.length === 1 ? l[0].days : 4 }]);
+    show(city);
+  }, [show]);
+  const add = (city: City) => {
+    setEditing(null);
+    if (legs.at(-1)?.city.name === city.name) return;
+    if (legs.length >= MAX_CITIES || tripDays(legs) >= MAX_DAYS) { toast(`A trip can have up to ${MAX_CITIES} cities and ${MAX_DAYS} days.`); return; }
+    setLegs([...legs, { city: plain(city), days: Math.min(2, MAX_DAYS - tripDays(legs)) }]);
+    show(city);
+  };
+  const pick = (i: number) => { const c = find(i); if (c) goTo(c); };
   const surprise = () => {
-    const options = cities.slice(0, 700).filter((c) => c.code && origin && distanceKm(c, origin) > 900);
-    const extra = cities.filter((c) => c.people === 60);
-    const from = Math.random() < 0.55 ? extra : options;
-    const c = from[Math.floor(Math.random() * from.length)];
-    if (c) setLegs([{ city: plain(c), days: 4 }]);
+    const options = cities.filter((c, i) => (i < 700 || c.people === 60) && c.code && origin && distanceKm(c, origin) > 900);
+    const c = options[Math.floor(Math.random() * options.length)];
+    if (c) goTo(c);
   };
-
-  const pickHero = () => {
-    const c = cities.find((x) => x.name === HERO[hero].name);
-    if (c) add(plain(c));
-  };
-  const back = () => { setLegs([]); setDrawn(false); setEditing(null); };
 
   async function planTrip() {
     if (!origin || !legs.length) return;
     if (!startDate || startDate < today()) { toast("Pick a start date from today onwards."); return; }
-    setTripId(null);
     setPlanning(true);
-    const journey = route.current?.travel() ?? Promise.resolve();
+    setMore(false);
+    scrollTo({ top: 0, behavior: scrollY > innerHeight * 1.5 ? "instant" : "smooth" });
     try {
       const { data } = await authClient.getSession();
       if (!data) {
@@ -92,13 +100,11 @@ export function Home() {
       }
       const response = await fetch("/api/plan", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ trip: { origin: plain(origin), cities: legs, startDate, people, currency, budget: Number(budget) || 0, interests, pace } }),
+        body: JSON.stringify({ trip: { origin, cities: legs, startDate, people, currency, budget: Number(budget) || 0, interests, pace } }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || "Couldn't plan this trip. Try again.");
       setTripId(body.id);
-      router.prefetch(`/trips/${body.id}`);
-      await journey;
       router.push(`/trips/${body.id}`);
     } catch (error) {
       toast.error(error instanceof TypeError ? "You seem to be offline. Check your connection and try again." : (error as Error).message);
@@ -106,92 +112,150 @@ export function Home() {
     }
   }
 
-  const hops = stops.slice(1).map((c, i) => distanceKm(stops[i], c));
-  const km = hops.reduce((n, d) => n + d, 0);
-  const hours = hops.reduce((n, d) => n + flightHours(d), 0);
-
-  if (!picked) return (
-    <main className="relative isolate flex min-h-[calc(100dvh-4rem)] flex-col justify-between gap-10 overflow-hidden px-4 pb-4 pt-[7vh] sm:px-8 sm:pb-8">
-      <div className="absolute inset-0 -z-10"><Reveal city={hero} theme={theme} words={words} onReady={() => setDrawn(true)} onBusy={setBusy} /></div>
-      <div>
-        <h1 ref={words} className={`display pointer-events-none text-[clamp(3.4rem,min(10.5vw,16.5vh),10rem)] ${drawn ? "text-transparent" : ""}`}>
-          {HEADLINE.map((l, i) => <span key={l} className="lift" style={{ "--i": i } as React.CSSProperties}><span data-line className="!w-fit">{l}</span></span>)}
-        </h1>
-        <div className="panel rise mt-12 max-w-xl rounded-2xl p-4 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)] sm:p-5" style={{ "--i": 7 } as React.CSSProperties}>
-          <div className="flex gap-2">
-            <CityInput cities={cities} onPick={add} label="Where to?" placeholder="Where to?" className="flex-1" big />
-            <button className="btn-icon !h-13 !w-13 shrink-0" title="Surprise me" aria-label="Surprise me" onClick={surprise} disabled={!cities.length}><Dices size={21} /></button>
-          </div>
-          <p className="soft mt-3">Pick a city and get a plan for every day: real places, walking routes, weather and costs.</p>
-        </div>
-      </div>
-      <div className="panel flex w-fit max-w-full flex-wrap items-center gap-x-1 rounded-2xl p-1.5 text-[0.95rem]">
-        <div role="group" aria-label="City on the map" className="flex flex-wrap">
-          {HERO.map((c, i) => <button key={c.name} aria-pressed={i === hero} disabled={busy} onClick={() => setHero(i)} className="min-h-10 rounded-[10px] px-3 font-medium transition-colors hover:bg-tint aria-pressed:bg-ink aria-pressed:text-page">{c.name}</button>)}
-        </div>
-        <button className="link min-h-10 px-3 font-medium" onClick={pickHero} disabled={!cities.length}>Plan {HERO[hero].name}</button>
-        <span className="soft px-3 text-sm">Photo <a className="link" href={HERO[hero].href} target="_blank" rel="noreferrer">{HERO[hero].credit}</a>, map <a className="link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
-      </div>
-    </main>
-  );
+  /* The name of the city under the cursor. */
+  const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 26 }), y = useSpring(useMotionValue(0), { stiffness: 220, damping: 26 });
+  const [near, setNear] = useState(false);
+  const name = legs.length ? placeNames(legs) : DESTINATIONS[0].name;
+  const total = tripDays(legs) || 4;
+  const hops = origin ? [origin, ...legs.map((l) => l.city)].slice(1).map((c, i, all) => distanceKm(i ? all[i - 1] : origin, c)) : [];
+  const away = planning ? "pointer-events-none translate-y-10 opacity-0" : "";
+  const cell = "min-w-0 rounded-xl px-4 py-2.5 text-left transition-colors hover:bg-mist focus-within:bg-mist";
+  const value = "block w-full min-w-0 appearance-none truncate bg-transparent text-[1.05rem] font-semibold outline-none";
 
   return (
-    <main className="relative min-h-[calc(100dvh-4rem)] overflow-hidden lg:h-[calc(100dvh-4rem)]">
-      <div className={planning ? "fixed inset-x-0 bottom-0 top-16" : "relative h-[34dvh] lg:absolute lg:inset-0 lg:h-auto"}><RouteMap ref={route} stops={stops} theme={theme} inset={!planning} /></div>
+    <main>
+      <section className="on-photo relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-[#25292b] pt-24">
+        <ViewTransition name={tripId ? `trip-${tripId}` : undefined} share="cover" default="none">
+          <div className="absolute inset-0 -z-20 overflow-hidden">
+            {/* The first photo is plain HTML, so it is there before any script runs. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {view && <img src={view.src} alt="" crossOrigin="anonymous" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />}
+            <PhotoReveal photo={view?.src ?? null} peek={planning && view ? view.src : DESTINATIONS[peek].src} />
+          </div>
+        </ViewTransition>
+        <div className="scrim pointer-events-none absolute inset-0 -z-10" />
+        <div className="pointer-events-none absolute bottom-0 right-0 -z-10 hidden h-3/4 w-1/3 bg-radial-[at_100%_70%] from-[#101314]/60 to-transparent to-70% lg:block" />
+        <button className="absolute inset-0 -z-10 cursor-default" tabIndex={-1} aria-hidden disabled={planning} onClick={() => pick(peek)}
+          onPointerMove={(e) => { if (e.pointerType === "mouse") { if (!near) { x.jump(e.clientX); y.jump(e.clientY + scrollY); } setNear(true); x.set(e.clientX); y.set(e.clientY + scrollY); } }} onPointerLeave={() => setNear(false)} />
+        <motion.span aria-hidden style={{ x, y }} className={`title pointer-events-none absolute left-5 top-5 z-10 text-lg transition-opacity duration-300 [text-shadow:0_1px_14px_rgb(0_0_0/0.6)] ${near && !planning ? "" : "opacity-0"}`}>{DESTINATIONS[peek].name}</motion.span>
 
-      {planning ? (
-        <div className="panel rise fixed inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.45)] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:min-w-[26rem] sm:p-5">
-          <div role="status"><h1 className="title text-2xl">{placeNames(legs)}</h1><p className="soft">{tripId ? "Your plan is ready" : `Planning ${tripDays(legs)} ${tripDays(legs) === 1 ? "day" : "days"}`}</p></div>
-          <button className="btn" disabled={!tripId} onClick={() => router.push(`/trips/${tripId}`)}>Open plan</button>
-        </div>
-      ) : (
-        <div className="panel rise relative z-10 p-4 sm:p-7 lg:absolute lg:left-8 lg:top-6 lg:max-h-[calc(100%-3rem)] lg:w-[29rem] lg:overflow-y-auto lg:rounded-2xl lg:shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)]">
-          <button className="btn-icon -ml-2.5 -mt-2" aria-label="Start again" title="Start again" onClick={back}><ArrowLeft size={20} /></button>
-          <h1 className="display mt-1 text-[clamp(2.4rem,5vw,3.4rem)]">
-            {legs.map((l, i) => (
-              <span key={l.city.name + i} className="flex items-center justify-between gap-2">
-                <span className="lift min-w-0 break-words"><span>{l.city.name}</span></span>
-                {legs.length > 1 && <button className="btn-icon shrink-0" aria-label={`Remove ${l.city.name}`} onClick={() => setLegs(legs.filter((_, k) => k !== i))}><X size={19} /></button>}
-              </span>
-            ))}
+        <div className="gutter pointer-events-none flex items-end justify-between gap-8">
+          <h1 className={`display min-w-0 ${name.length > 24 ? "text-[clamp(2.4rem,6.4vw,6.5rem)]" : name.length > 9 ? "text-[clamp(3.1rem,min(9.6vw,19vh),10rem)]" : "text-[clamp(4.3rem,min(12.5vw,23vh),13rem)]"}`}>
+            <Roll text={name} />
+            <span className="mt-[0.12em] block text-[max(0.42em,1.7rem)] tracking-[-0.035em]" role="status"><Roll text={planning ? `Planning ${days(total)}` : "day by day"} /></span>
           </h1>
-          <p className="soft mt-2">{Math.round(km).toLocaleString("en-GB")} km, about {hoursText(hours)} by air</p>
+          <div role="group" aria-label="Cities" className={`pointer-events-auto hidden shrink-0 pb-3 text-right transition duration-500 lg:block ${away}`}>
+            {DESTINATIONS.map((d, i) => {
+              const on = legs.length === 1 && legs[0].city.name === d.name;
+              return <button key={d.name} aria-pressed={on} onClick={() => pick(i)} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
+                className={`block w-full py-1 text-right text-lg font-medium transition-[opacity,translate] duration-500 ease-arrive [text-shadow:0_1px_12px_rgb(0_0_0/0.55)] hover:-translate-x-2 hover:opacity-100 ${on ? "font-semibold underline decoration-1 underline-offset-8" : "opacity-85"}`}>{d.name}</button>;
+            })}
+          </div>
+        </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 text-[0.95rem] font-medium">
-            <div>From
-              {editing === "origin" ? <CityInput cities={cities} autoFocus label="From" placeholder="City" className="mt-1" onPick={(c) => { setOrigin(c); setEditing(null); }} onCancel={() => setEditing(null)} />
-                : <button className="field mt-1 truncate text-left font-normal" onClick={() => setEditing("origin")}>{origin?.name ?? "Your city"}</button>}
-            </div>
-            <label>Start<input type="date" className="field mt-1 font-normal" value={startDate} min={today()} onChange={(e) => setStartDate(e.target.value)} /></label>
-            {legs.map((l, i) => (
-              <label key={l.city.name + i} className="min-w-0"><span className="block truncate">{legs.length > 1 ? `Days in ${l.city.name}` : "Days"}</span>
-                <select className="field mt-1 font-normal" value={l.days} onChange={(e) => setLegs(legs.map((x, k) => (k === i ? { ...x, days: +e.target.value } : x)))}>
-                  {Array.from({ length: MAX_DAYS - tripDays(legs) + l.days }, (_, d) => <option key={d} value={d + 1}>{d + 1}</option>)}
-                </select>
-              </label>
-            ))}
-            <label>People<select className="field mt-1 font-normal" value={people} onChange={(e) => setPeople(+e.target.value)}>{Array.from({ length: 12 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></label>
-            <label>Pace<select className="field mt-1 font-normal" value={pace} onChange={(e) => setPace(e.target.value as Pace)}>{PACES.map((p) => <option key={p}>{p}</option>)}</select></label>
-            <div>Budget, optional
-              <div className="mt-1 flex gap-1.5">
-                <select aria-label="Currency" className="field !w-auto font-normal" value={currency} onChange={(e) => setCurrency(e.target.value)}>{Object.keys(CURRENCIES).map((c) => <option key={c}>{c}</option>)}</select>
-                <input aria-label="Budget, optional" inputMode="numeric" className="field min-w-0 font-normal" value={budget} maxLength={9} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))} />
+        <div className="gutter pb-5 pt-7 sm:pb-8">
+          {planning && <div className="h-0.5 overflow-hidden rounded-full bg-white/30"><div className="wait-bar h-full bg-white" /></div>}
+          <div inert={planning} className={`transition duration-500 ${planning ? "absolute inset-x-0 bottom-0 " + away : ""}`}>
+            <div className="planner rise rounded-2xl p-2 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)]" style={{ "--i": 8 } as React.CSSProperties}>
+              <div className="grid grid-cols-2 gap-1 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto]">
+                <div className={`${cell} relative col-span-2 flex items-center justify-between gap-2 md:col-span-1`}>
+                  <div className="min-w-0 flex-1"><span className="soft block text-sm">Where to</span>
+                    {editing === "where" ? <CityInput bare cities={cities} autoFocus label="Where to?" placeholder="Any city or island" className="text-[1.05rem] font-semibold" onPick={goTo} onCancel={() => setEditing(null)} />
+                      : <button className={`${value} text-left`} aria-label={`Where to: ${name}. Change`} onClick={() => setEditing("where")} disabled={!cities.length}>{name}</button>}
+                  </div>
+                  <button className="btn-icon -mr-2 shrink-0" title="Surprise me" aria-label="Surprise me" onClick={surprise} disabled={!cities.length}><Dices size={20} /></button>
+                </div>
+                <label className={`${cell} col-span-2 sm:col-span-1`}><span className="soft block text-sm">Start</span><input type="date" className={value} value={startDate} min={startDate ? today() : undefined} onChange={(e) => setStartDate(e.target.value)} /></label>
+                {legs.length > 1 ? (
+                  <button className={cell} onClick={() => setMore(true)}><span className="soft block text-sm">Days</span><span className={value}>{total}</span></button>
+                ) : (
+                  <label className={cell}><span className="soft block text-sm">Days</span>
+                    <select className={value} value={legs[0]?.days ?? 4} onChange={(e) => setLegs(legs.map((l) => ({ ...l, days: +e.target.value })))}>{Array.from({ length: MAX_DAYS }, (_, d) => <option key={d} value={d + 1}>{d + 1}</option>)}</select>
+                  </label>
+                )}
+                <label className={cell}><span className="soft block text-sm">People</span><select className={value} value={people} onChange={(e) => setPeople(+e.target.value)}>{Array.from({ length: 12 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></label>
+                <div className="col-span-2 flex gap-1.5 md:col-span-1">
+                  <button className="btn btn-line !h-full min-h-14 w-14 !px-0" aria-expanded={more} aria-controls="more" aria-label="More options" title="More options" onClick={() => setMore(!more)}><SlidersHorizontal size={20} /></button>
+                  <button className="btn min-h-14 flex-1 px-7 text-[1.05rem]" onClick={planTrip} disabled={!legs.length || planning}>Plan trip</button>
+                </div>
+              </div>
+
+              <div id="more" inert={!more} className={`grid transition-[grid-template-rows] duration-700 ease-arrive ${more ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                <div className={more ? "" : "overflow-hidden"}>
+                  <div className="grid gap-x-8 gap-y-5 px-4 pb-4 pt-5 lg:grid-cols-2">
+                    <div>
+                      <p className="soft text-sm">Cities</p>
+                      <ul className="mt-1.5 space-y-1.5">
+                        {legs.map((l, i) => (
+                          <li key={l.city.name + i} className="flex items-center gap-2">
+                            <span className="min-w-0 flex-1 truncate font-semibold">{l.city.name} <span className="soft font-normal">{l.city.country}</span></span>
+                            <select aria-label={`Days in ${l.city.name}`} className="field !w-28" value={l.days} onChange={(e) => setLegs(legs.map((k, n) => (n === i ? { ...k, days: +e.target.value } : k)))}>
+                              {Array.from({ length: MAX_DAYS - tripDays(legs) + l.days }, (_, d) => <option key={d} value={d + 1}>{days(d + 1)}</option>)}
+                            </select>
+                            <button className="btn-icon shrink-0" aria-label={`Remove ${l.city.name}`} disabled={legs.length === 1} onClick={() => setLegs(legs.filter((_, k) => k !== i))}><X size={19} /></button>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="mt-2 max-w-sm">
+                        {editing === "next" ? <CityInput cities={cities} autoFocus label="Add a city" placeholder="Then where?" onPick={add} onCancel={() => setEditing(null)} />
+                          : legs.length < MAX_CITIES && tripDays(legs) < MAX_DAYS ? <button className="btn btn-line" onClick={() => setEditing("next")}>Add a city</button> : null}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 content-start gap-3">
+                      <div className="min-w-0 text-sm"><span className="soft">From</span>
+                        {editing === "origin" ? <CityInput cities={cities} autoFocus label="From" placeholder="City" className="mt-1.5 text-base" onPick={(c) => { setOrigin(c); setEditing(null); }} onCancel={() => setEditing(null)} />
+                          : <button className="field mt-1.5 truncate text-left text-base" onClick={() => setEditing("origin")}>{origin?.name ?? "Your city"}</button>}
+                      </div>
+                      <label className="text-sm"><span className="soft">Pace</span><select className="field mt-1.5 text-base" value={pace} onChange={(e) => setPace(e.target.value as Pace)}>{PACES.map((p) => <option key={p}>{p}</option>)}</select></label>
+                      <div className="col-span-2 text-sm"><span className="soft">Budget, optional</span>
+                        <div className="mt-1.5 flex gap-2 text-base">
+                          <select aria-label="Currency" className="field !w-24" value={currency} onChange={(e) => setCurrency(e.target.value)}>{Object.keys(CURRENCIES).map((c) => <option key={c}>{c}</option>)}</select>
+                          <input aria-label="Budget, optional" inputMode="numeric" className="field min-w-0 flex-1" value={budget} maxLength={9} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))} />
+                        </div>
+                      </div>
+                    </div>
+                    <fieldset className="flex flex-wrap items-center gap-2 lg:col-span-2">
+                      <legend className="soft mb-1.5 text-sm">Interests</legend>
+                      {INTERESTS.map((i) => <button key={i} className="chip" aria-pressed={interests.includes(i)} onClick={() => setInterests(interests.includes(i) ? interests.filter((k) => k !== i) : [...interests, i])}>{i}</button>)}
+                      {hops.length > 0 && <p className="soft ml-auto py-2 text-sm">{Math.round(hops.reduce((n, d) => n + d, 0)).toLocaleString("en-GB")} km from {origin?.name}, about {hoursText(hops.reduce((n, d) => n + flightHours(d), 0))} by air</p>}
+                    </fieldset>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-
-          <fieldset className="mt-5 flex flex-wrap gap-2">
-            <legend className="mb-1.5 text-[0.95rem] font-medium">Interests</legend>
-            {INTERESTS.map((i) => <button key={i} className="chip" aria-pressed={interests.includes(i)} onClick={() => setInterests(interests.includes(i) ? interests.filter((x) => x !== i) : [...interests, i])}>{i}</button>)}
-          </fieldset>
-
-          <div className="mt-7 flex flex-wrap items-center gap-2">
-            <button className="btn min-h-12 px-6" onClick={planTrip}>Plan trip</button>
-            {editing === "next" ? <CityInput cities={cities} autoFocus label="Add a city" placeholder="Then where?" className="w-48" onPick={add} onCancel={() => setEditing(null)} />
-              : legs.length < MAX_CITIES && tripDays(legs) < MAX_DAYS ? <button className="btn btn-line min-h-12" onClick={() => setEditing("next")}>Add a city</button> : null}
-          </div>
         </div>
-      )}
+      </section>
+
+      {legs[0] && <DayWalk city={legs[0].city} busy={planning} onPlan={planTrip} action={`Plan ${days(total)} in ${name}`} />}
+
+      <section aria-label="Cities to start from" className="open-up mt-20 bg-mist sm:mt-28">
+        <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto p-2 lg:h-[82vh] lg:overflow-hidden" onPointerLeave={() => setWide(1)}>
+          {DESTINATIONS.map((d, i) => {
+            const c = find(i), on = wide === i;
+            return (
+              <li key={d.name} className={`relative w-[74vw] shrink-0 snap-center transition-[flex-grow] duration-[900ms] ease-arrive sm:w-[44vw] lg:w-0 lg:shrink lg:basis-0 ${on ? "lg:grow-[6]" : "lg:grow"}`} onPointerEnter={() => setWide(i)}>
+                <button onFocus={() => setWide(i)} onClick={() => { pick(i); scrollTo({ top: 0, behavior: "instant" }); }}
+                  className="group on-photo relative block h-[62vh] w-full overflow-hidden rounded-xl bg-[#25292b] text-left lg:h-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={d.small} srcSet={`${d.small} 900w, ${d.src} 2200w`} sizes="(min-width: 64rem) 55vw, 74vw" alt="" loading="lazy" style={{ objectPosition: `${d.focus[0] * 100}% ${d.focus[1] * 100}%` }} className={`absolute left-1/2 top-0 h-full w-full max-w-none -translate-x-1/2 object-cover transition-transform duration-[1400ms] ease-arrive lg:w-[56vw] ${on ? "lg:scale-100" : "lg:scale-110"}`} />
+                  <span className="absolute inset-0 bg-linear-to-t from-[#101314]/75 to-transparent to-55%" />
+                  <span className={`absolute bottom-5 left-5 whitespace-nowrap transition duration-500 ease-arrive ${on ? "" : "lg:translate-y-5 lg:opacity-0"}`}>
+                    <span className="display block pb-1 text-[clamp(2.6rem,4.6vw,4.6rem)]"><span className="sr-only">Plan </span>{d.name}</span>
+                    <span className="block text-lg">{d.country}{c && origin && c.name !== origin.name && `, ${hoursText(flightHours(distanceKm(origin, c)))} from ${origin.name}`}</span>
+                  </span>
+                  <span aria-hidden className={`title absolute bottom-5 left-1/2 hidden rotate-180 -translate-x-1/2 whitespace-nowrap text-xl transition-opacity duration-300 [writing-mode:vertical-rl] lg:block ${on ? "opacity-0" : "delay-200"}`}>{d.name}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <footer className="gutter soft flex flex-wrap justify-between gap-x-16 gap-y-4 py-14 text-sm">
+        <p className="max-w-3xl">Photos from Wikimedia Commons: {DESTINATIONS.map((d, i) => <span key={d.name}>{i > 0 && "; "}<a className="link" href={d.href} target="_blank" rel="noreferrer">{d.name}</a> by {d.credit}</span>)}.</p>
+        <p>Places from <a className="link" href="https://en.wikivoyage.org" target="_blank" rel="noreferrer">Wikivoyage</a>, maps from <a className="link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>.</p>
+      </footer>
     </main>
   );
 }

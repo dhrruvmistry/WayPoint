@@ -27,6 +27,7 @@ describe("planCity", () => {
     expect(plan().flatMap((d) => d.stops).some((s) => s.kind === "drink")).toBe(false);
     expect(plan({ interests: ["Nightlife"] })[0].stops.at(-1)!.kind).toBe("drink");
   });
+  it("doesn't send anyone to the city itself", () => expect(plan({ cityName: "sight-0-0" }).flatMap((d) => d.stops).some((s) => s.name === "sight-0-0")).toBe(false));
   it("leaves open days when a town runs out of places", () => {
     const days = plan({ days: 9 });
     expect(days).toHaveLength(9);
@@ -63,4 +64,15 @@ it("ranks a famous place above an unknown one, and interests above neither", () 
 it("lists a place once even when the guide has it under two names", () => {
   const twins = [place("Kinkaku-ji Temple", "see", 35, 135, 50), place("Kinkaku-ji", "see", 35.001, 135), place("Kinkaku-ji", "see", 36, 135), place("The Garden", "see", 35, 135), place("Museum", "see", 35, 135)];
   expect(withoutTwins(twins).map((p) => p.lat)).toEqual([35, 36, 35, 35]);
+});
+
+it("keeps Edinburgh Castle in Edinburgh, and Holyrood once", () => {
+  const list = [place("Edinburgh Castle", "see", 55.9486, -3.1999, 90), place("Abbey and Palace of Holyroodhouse", "see", 55.9527, -3.172, 80), place("Holyrood Palace", "see", 55.9526, -3.1723, 70)];
+  const names = planCity(withoutTwins(list), { lat: 55.95, lon: -3.19 }, { days: 1, city: 0, cityName: "Edinburgh", interests: [], pace: "Steady", cost: () => null })[0].stops.map((s) => s.name);
+  expect(names.sort()).toEqual(["Abbey and Palace of Holyroodhouse", "Edinburgh Castle"]);
+});
+
+it("knows one place under two names by its photo", () => {
+  const [a, b, far] = [place("Rialto", "see", 45, 12), place("Ponte di Rialto", "see", 45.001, 12), place("Copy", "see", 46, 12)].map((p) => ({ ...p, image: "Rialto.jpg" }));
+  expect(withoutTwins([a, b, far]).map((p) => p.name)).toEqual(["Rialto", "Copy"]);
 });
