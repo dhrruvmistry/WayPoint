@@ -3,7 +3,7 @@ import { distanceKm } from "./geo";
 import { firstLines, planCity, schedule, toStop, worth, type Place } from "./planner";
 import { KINDS, type Day, type Leg, type Plan, type Stop, type TripRequest } from "./trip";
 
-const MODELS = (process.env.GEMINI_MODEL || "gemini-flash-latest,gemini-flash-lite-latest").split(",");
+const MODELS = (process.env.GEMINI_MODEL || "gemini-flash-lite-latest,gemini-flash-latest").split(",");
 export const aiReady = () => Boolean(process.env.GEMINI_API_KEY);
 
 /** An error whose message is safe and useful to show to the person using the app. */
@@ -134,7 +134,7 @@ export async function changePlan(message: string, trip: Omit<TripRequest, "origi
     `${RULES}\nYou are changing an existing plan. Return only the days that change, each with its day number and its full new list of stops. Leave every other day out. "reply" is one or two sentences saying what you changed, or the answer if they only asked a question.`,
     `${brief(trip)}.\n\nThe plan now:\n${current}\n\nPlaces to choose from:\n${describe(flat)}\n\nThe traveller says: ${JSON.stringify(message)}`,
     { type: "OBJECT", required: ["reply", "changes"], properties: { reply: { type: "STRING" }, changes: { type: "ARRAY", items: { ...DAYS.items, required: ["day", "title", "stops"], properties: { day: { type: "INTEGER" }, ...DAYS.items.properties } } } } },
-    45_000,
+    35_000,
   )) as { reply?: string; changes?: (Draft[number] & { day?: number })[] } | null;
   if (!answer) throw new AppError("The assistant couldn't answer just now. Try again in a minute.");
 
