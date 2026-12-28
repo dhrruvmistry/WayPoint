@@ -1,36 +1,35 @@
 "use client";
-import { ChevronLeft, ChevronRight, Dices, Plane, X } from "lucide-react";
+import { ArrowLeft, Dices, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
-import { homeCity, loadCities, nearestCity, type City, type KnownCity } from "@/lib/city";
+import { homeCity, loadCities, type City, type KnownCity } from "@/lib/city";
 import { distanceKm, flightHours, hoursText } from "@/lib/geo";
-import { useLivery } from "@/lib/livery-store";
+import { HERO } from "@/lib/hero";
 import { CURRENCIES } from "@/lib/money";
-import { chime, engine } from "@/lib/sound";
+import { useTheme } from "@/lib/theme";
 import { addDays, INTERESTS, MAX_CITIES, MAX_DAYS, PACES, placeNames, tripDays, type Interest, type Leg, type Pace } from "@/lib/trip";
-import type { Telemetry } from "@/scene/globe";
 import { CityInput } from "./CityInput";
-import { Instruments, SoundButton, useSound } from "./Flight";
-import type { GlobeHandle } from "./Globe";
-import { LiveryPicker } from "./LiveryPicker";
-import { wipe } from "./Wipe";
+import type { RouteHandle } from "./RouteMap";
 
-const Globe = dynamic(() => import("./Globe"), { ssr: false });
+const Reveal = dynamic(() => import("./Reveal"), { ssr: false });
+const RouteMap = dynamic(() => import("./RouteMap"), { ssr: false });
+const HEADLINE = ["Every trip", "starts as", "a map"];
 const today = () => new Date().toLocaleDateString("en-CA");
 const guessCurrency = (c: City) => ({ IN: "INR", US: "USD", GB: "GBP", AE: "AED", AU: "AUD", CA: "CAD", CH: "CHF", JP: "JPY", SG: "SGD" })[c.iso] ?? "EUR";
 
 export function Home() {
   const router = useRouter();
-  const livery = useLivery();
-  const globe = useRef<GlobeHandle>(null);
+  const theme = useTheme();
+  const route = useRef<RouteHandle>(null);
+  const words = useRef<HTMLHeadingElement>(null);
   const [cities, setCities] = useState<KnownCity[]>([]);
-  const [world, setWorld] = useState<"loading" | "ready" | "none">("loading");
-  const [phase, setPhase] = useState<"choose" | "flight" | "pilot">("choose");
-  const [now, setNow] = useState<Telemetry | null>(null);
-  const [sound, toggleSound] = useSound();
+  const [hero, setHero] = useState(0);
+  const [drawn, setDrawn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [planning, setPlanning] = useState(false);
 
   const [origin, setOrigin] = useState<City | null>(null);
   const [legs, setLegs] = useState<Leg[]>([]);
@@ -42,7 +41,8 @@ export function Home() {
   const [interests, setInterests] = useState<Interest[]>(["Culture", "Food"]);
   const [pace, setPace] = useState<Pace>("Steady");
   const [tripId, setTripId] = useState<string | null>(null);
-  const landed = useRef(false);
+  const picked = legs.length > 0;
+  const stops = useMemo(() => (origin ? [origin, ...legs.map((l) => l.city)] : []), [origin, legs]);
 
   useEffect(() => {
     loadCities().then((list) => {
@@ -53,23 +53,6 @@ export function Home() {
       setStartDate(addDays(today(), 21));
     }).catch(() => toast.error("The list of cities didn't load. Refresh the page to try again."));
   }, []);
-
-  /* Keep the globe beside the words on a wide screen and below them on a phone. */
-  const picked = legs.length > 0;
-  useEffect(() => {
-    const scene = globe.current?.scene;
-    if (world !== "ready" || !scene) return;
-    const place = () => {
-      if (innerWidth >= 900) scene.frameAt(picked ? 0.27 : 0.2, picked ? 0.04 : 0.14, picked ? 345 : 300);
-      else scene.frameAt(0, picked ? 0.42 : 0.24, picked ? 500 : 470);
-    };
-    place();
-    addEventListener("resize", place);
-    return () => removeEventListener("resize", place);
-  }, [world, picked]);
-  useEffect(() => {
-    if (world === "ready" && phase === "choose") globe.current?.scene?.showRoute(origin && legs.length ? [origin, ...legs.map((l) => l.city)] : []);
-  }, [world, origin, legs, phase]);
 
   const add = useCallback((city: City) => {
     setEditing(null);
@@ -89,195 +72,125 @@ export function Home() {
     if (c) setLegs([{ city: plain(c), days: 4 }]);
   };
 
-  async function takeOff() {
+  const pickHero = () => {
+    const c = cities.find((x) => x.name === HERO[hero].name);
+    if (c) add(plain(c));
+  };
+  const back = () => { setLegs([]); setDrawn(false); setEditing(null); };
+
+  async function planTrip() {
     if (!origin || !legs.length) return;
     if (!startDate || startDate < today()) { toast("Pick a start date from today onwards."); return; }
-    landed.current = false;
     setTripId(null);
-    setNow(null);
-    setPhase("flight");
-    const still = world === "none" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!still) globe.current?.scene?.takeOff();
-    else landed.current = true;
+    setPlanning(true);
+    const journey = route.current?.travel() ?? Promise.resolve();
     try {
       const { data } = await authClient.getSession();
       if (!data) {
         const { error } = await authClient.signIn.anonymous();
-        if (error) throw new Error(error.status === 429 ? "Too many tries. Wait a minute and take off again." : "Couldn't start your trip. Check your connection and try again.");
+        if (error) throw new Error(error.status === 429 ? "Too many tries. Wait a minute and plan again." : "Couldn't start your trip. Check your connection and try again.");
       }
       const response = await fetch("/api/plan", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ livery: livery.id, trip: { origin: plain(origin), cities: legs, startDate, people, currency, budget: Number(budget) || 0, interests, pace } }),
+        body: JSON.stringify({ trip: { origin: plain(origin), cities: legs, startDate, people, currency, budget: Number(budget) || 0, interests, pace } }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || "Couldn't plan this trip. Try again.");
       setTripId(body.id);
       router.prefetch(`/trips/${body.id}`);
-      if (still) router.push(`/trips/${body.id}`);
-      else globe.current?.scene?.land();
+      await journey;
+      router.push(`/trips/${body.id}`);
     } catch (error) {
       toast.error(error instanceof TypeError ? "You seem to be offline. Check your connection and try again." : (error as Error).message);
-      leave();
+      setPlanning(false);
     }
   }
-  function leave() {
-    globe.current?.scene?.home();
-    engine(false);
-    setPhase("choose");
-  }
-  const arrive = () => {
-    if (landed.current || !tripId) return;
-    landed.current = true;
-    chime();
-    wipe(() => router.push(`/trips/${tripId}`));
-  };
 
-  /* Flying it yourself */
-  const startPilot = () => { if (origin) { globe.current?.scene?.flyFree(origin); setNow(null); setPhase("pilot"); } };
-  const landHere = () => {
-    if (!now?.near) return;
-    setLegs([{ city: plain(now.near), days: 4 }]);
-    leave();
-  };
-  useEffect(() => {
-    if (phase !== "pilot") return;
-    const key = (e: KeyboardEvent) => {
-      const keys = globe.current?.scene?.keys;
-      if (!keys) return;
-      const down = e.type === "keydown";
-      if (["ArrowLeft", "a", "A"].includes(e.key)) keys.left = down;
-      else if (["ArrowRight", "d", "D"].includes(e.key)) keys.right = down;
-      else if (["ArrowUp", "w", "W"].includes(e.key)) keys.fast = down;
-      else return;
-      e.preventDefault();
-    };
-    addEventListener("keydown", key);
-    addEventListener("keyup", key);
-    return () => { removeEventListener("keydown", key); removeEventListener("keyup", key); };
-  }, [phase]);
-  const hold = (k: "left" | "right" | "fast") => {
-    const set = (on: boolean) => () => { const keys = globe.current?.scene?.keys; if (keys) keys[k] = on; };
-    return { onPointerDown: set(true), onPointerUp: set(false), onPointerLeave: set(false), onPointerCancel: set(false) };
-  };
+  const hops = stops.slice(1).map((c, i) => distanceKm(stops[i], c));
+  const km = hops.reduce((n, d) => n + d, 0);
+  const hours = hops.reduce((n, d) => n + flightHours(d), 0);
 
-  const km = origin && legs.length ? [origin, ...legs.map((l) => l.city)].reduce((n, c, i, a) => (i ? n + distanceKm(a[i - 1], c) : 0), 0) : 0;
-  const hours = origin && legs.length ? [origin, ...legs.map((l) => l.city)].reduce((n, c, i, a) => (i ? n + flightHours(distanceKm(a[i - 1], c)) : 0), 0) : 0;
+  if (!picked) return (
+    <main className="relative isolate flex min-h-[calc(100dvh-4rem)] flex-col justify-between gap-10 overflow-hidden px-4 pb-4 pt-[7vh] sm:px-8 sm:pb-8">
+      <div className="absolute inset-0 -z-10"><Reveal city={hero} theme={theme} words={words} onReady={() => setDrawn(true)} onBusy={setBusy} /></div>
+      <div>
+        <h1 ref={words} className={`display pointer-events-none text-[clamp(3.4rem,min(10.5vw,16.5vh),10rem)] ${drawn ? "text-transparent" : ""}`}>
+          {HEADLINE.map((l, i) => <span key={l} className="lift" style={{ "--i": i } as React.CSSProperties}><span data-line className="!w-fit">{l}</span></span>)}
+        </h1>
+        <div className="panel rise mt-12 max-w-xl rounded-2xl p-4 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)] sm:p-5" style={{ "--i": 7 } as React.CSSProperties}>
+          <div className="flex gap-2">
+            <CityInput cities={cities} onPick={add} label="Where to?" placeholder="Where to?" className="flex-1" big />
+            <button className="btn-icon !h-13 !w-13 shrink-0" title="Surprise me" aria-label="Surprise me" onClick={surprise} disabled={!cities.length}><Dices size={21} /></button>
+          </div>
+          <p className="soft mt-3">Pick a city and get a plan for every day: real places, walking routes, weather and costs.</p>
+        </div>
+      </div>
+      <div className="panel flex w-fit max-w-full flex-wrap items-center gap-x-1 rounded-2xl p-1.5 text-[0.95rem]">
+        <div role="group" aria-label="City on the map" className="flex flex-wrap">
+          {HERO.map((c, i) => <button key={c.name} aria-pressed={i === hero} disabled={busy} onClick={() => setHero(i)} className="min-h-10 rounded-[10px] px-3 font-medium transition-colors hover:bg-tint aria-pressed:bg-ink aria-pressed:text-page">{c.name}</button>)}
+        </div>
+        <button className="link min-h-10 px-3 font-medium" onClick={pickHero} disabled={!cities.length}>Plan {HERO[hero].name}</button>
+        <span className="soft px-3 text-sm">Photo <a className="link" href={HERO[hero].href} target="_blank" rel="noreferrer">{HERO[hero].credit}</a>, map <a className="link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
+      </div>
+    </main>
+  );
 
   return (
-    <main className={phase === "choose" ? "" : "[&~*]:hidden"}>
-      <Globe
-        ref={globe} onReady={() => setWorld("ready")} onFail={() => setWorld("none")} onTelemetry={setNow} onArrive={arrive}
-        onPick={(p) => cities.length && phase === "choose" && add(plain(nearestCity(cities, p, 130)))}
-      />
+    <main className="relative min-h-[calc(100dvh-4rem)] overflow-hidden lg:h-[calc(100dvh-4rem)]">
+      <div className={planning ? "fixed inset-x-0 bottom-0 top-16" : "relative h-[34dvh] lg:absolute lg:inset-0 lg:h-auto"}><RouteMap ref={route} stops={stops} theme={theme} inset={!planning} /></div>
 
-      {phase === "choose" && (
-        <div className="pointer-events-none relative z-10 flex min-h-[calc(100dvh-5.5rem)] flex-col justify-between gap-6 px-4 pb-4 sm:px-8 sm:pb-7">
-          <div className="pointer-events-auto max-w-[min(100%,50rem)]">
-            {!picked ? (
-              <>
-                <h1 className="sr-only">Plan a trip by flying there</h1>
-                <CityInput big cities={cities} onPick={add} label="Where to?" placeholder="Where to?" className="mt-[3vh] max-w-[44rem]" />
-                <p className="mt-5 max-w-md text-lg font-medium leading-snug sm:text-xl">{world === "none" ? "Type a city." : "Type a city or tap the globe."} We fly you there, and your days are planned by the time you land.</p>
-              </>
-            ) : (
-              <>
-                <h1 className="display text-[clamp(2.7rem,7.4vw,6rem)]">
-                  {legs.map((l, i) => (
-                    <span key={l.city.name + i} className="mr-4 inline-flex items-start">
-                      {l.city.name}
-                      <button className="btn-icon -ml-0.5 not-italic" aria-label={`Remove ${l.city.name}`} onClick={() => setLegs(legs.filter((_, k) => k !== i))}><X size={22} strokeWidth={3} /></button>
-                    </span>
-                  ))}
-                </h1>
-                <p className="mt-2 text-lg font-medium">{Math.round(km).toLocaleString("en-GB")} km, about {hoursText(hours)} in the air</p>
+      {planning ? (
+        <div className="panel rise fixed inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.45)] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:min-w-[26rem] sm:p-5">
+          <div role="status"><h1 className="title text-2xl">{placeNames(legs)}</h1><p className="soft">{tripId ? "Your plan is ready" : `Planning ${tripDays(legs)} ${tripDays(legs) === 1 ? "day" : "days"}`}</p></div>
+          <button className="btn" disabled={!tripId} onClick={() => router.push(`/trips/${tripId}`)}>Open plan</button>
+        </div>
+      ) : (
+        <div className="panel rise relative z-10 p-4 sm:p-7 lg:absolute lg:left-8 lg:top-6 lg:max-h-[calc(100%-3rem)] lg:w-[29rem] lg:overflow-y-auto lg:rounded-2xl lg:shadow-[0_24px_60px_-24px_rgb(0_0_0/0.35)]">
+          <button className="btn-icon -ml-2.5 -mt-2" aria-label="Start again" title="Start again" onClick={back}><ArrowLeft size={20} /></button>
+          <h1 className="display mt-1 text-[clamp(2.4rem,5vw,3.4rem)]">
+            {legs.map((l, i) => (
+              <span key={l.city.name + i} className="flex items-center justify-between gap-2">
+                <span className="lift min-w-0 break-words"><span>{l.city.name}</span></span>
+                {legs.length > 1 && <button className="btn-icon shrink-0" aria-label={`Remove ${l.city.name}`} onClick={() => setLegs(legs.filter((_, k) => k !== i))}><X size={19} /></button>}
+              </span>
+            ))}
+          </h1>
+          <p className="soft mt-2">{Math.round(km).toLocaleString("en-GB")} km, about {hoursText(hours)} by air</p>
 
-                <div className="mt-5 max-w-[37rem] text-xl font-medium leading-[2.15] sm:text-[1.6rem]">
-                  From{" "}
-                  {editing === "origin" ? (
-                    <CityInput cities={cities} autoFocus label="Fly from" placeholder="City" className="inline-block w-52" onPick={(c) => { setOrigin(c); setEditing(null); }} onCancel={() => setEditing(null)} />
-                  ) : <button className="blank" onClick={() => setEditing("origin")}>{origin?.name ?? "home"}</button>}{" "}
-                  on{" "}
-                  <input type="date" aria-label="Start date" className="blank" value={startDate} min={today()} onChange={(e) => setStartDate(e.target.value)} />{" "}
-                  for{" "}
-                  {legs.map((l, i) => (
-                    <span key={l.city.name + i}>
-                      <select aria-label={`Days in ${l.city.name}`} className="blank" value={l.days} onChange={(e) => setLegs(legs.map((x, k) => (k === i ? { ...x, days: +e.target.value } : x)))}>
-                        {Array.from({ length: MAX_DAYS - tripDays(legs) + l.days }, (_, d) => <option key={d} value={d + 1}>{d + 1} {d ? "days" : "day"}</option>)}
-                      </select>
-                      {legs.length > 1 && ` in ${l.city.name}${i < legs.length - 2 ? ", " : i === legs.length - 2 ? " and " : ""}`}
-                    </span>
-                  ))}
-                  , with{" "}
-                  <select aria-label="People" className="blank" value={people} onChange={(e) => setPeople(+e.target.value)}>
-                    <option value={1}>just me</option>
-                    {Array.from({ length: 11 }, (_, i) => <option key={i} value={i + 2}>{i + 2} of us</option>)}
-                  </select>
-                  . Keep it{" "}
-                  <select aria-label="Pace" className="blank" value={pace} onChange={(e) => setPace(e.target.value as Pace)}>{PACES.map((p) => <option key={p} value={p}>{p.toLowerCase()}</option>)}</select>
-                  , and spend up to{" "}
-                  <select aria-label="Currency" className="blank" value={currency} onChange={(e) => setCurrency(e.target.value)}>{Object.keys(CURRENCIES).map((c) => <option key={c}>{c}</option>)}</select>{" "}
-                  <input aria-label="Budget, optional" inputMode="numeric" placeholder="anything" className="blank w-36 placeholder:text-current placeholder:opacity-100" value={budget} maxLength={9} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))} />
-                  .
-                </div>
-
-                <fieldset className="mt-4 flex flex-wrap gap-2">
-                  <legend className="mb-2 font-semibold">We love</legend>
-                  {INTERESTS.map((i) => (
-                    <button key={i} className="chip" aria-pressed={interests.includes(i)} onClick={() => setInterests(interests.includes(i) ? interests.filter((x) => x !== i) : [...interests, i])}>{i}</button>
-                  ))}
-                </fieldset>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <button className="btn min-h-14 px-7 text-lg" onClick={takeOff}><Plane size={21} fill="currentColor" className="rotate-45" />Take off</button>
-                  {editing === "next" ? (
-                    <CityInput cities={cities} autoFocus label="Add a city" placeholder="Then where?" className="w-56 text-xl" onPick={add} onCancel={() => setEditing(null)} />
-                  ) : legs.length < MAX_CITIES && tripDays(legs) < MAX_DAYS ? <button className="btn btn-solid min-h-14 text-lg" onClick={() => setEditing("next")}>Add a city</button> : null}
-                </div>
-              </>
-            )}
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-4 text-[0.95rem] font-medium">
+            <div>From
+              {editing === "origin" ? <CityInput cities={cities} autoFocus label="From" placeholder="City" className="mt-1" onPick={(c) => { setOrigin(c); setEditing(null); }} onCancel={() => setEditing(null)} />
+                : <button className="field mt-1 truncate text-left font-normal" onClick={() => setEditing("origin")}>{origin?.name ?? "Your city"}</button>}
+            </div>
+            <label>Start<input type="date" className="field mt-1 font-normal" value={startDate} min={today()} onChange={(e) => setStartDate(e.target.value)} /></label>
+            {legs.map((l, i) => (
+              <label key={l.city.name + i} className="min-w-0"><span className="block truncate">{legs.length > 1 ? `Days in ${l.city.name}` : "Days"}</span>
+                <select className="field mt-1 font-normal" value={l.days} onChange={(e) => setLegs(legs.map((x, k) => (k === i ? { ...x, days: +e.target.value } : x)))}>
+                  {Array.from({ length: MAX_DAYS - tripDays(legs) + l.days }, (_, d) => <option key={d} value={d + 1}>{d + 1}</option>)}
+                </select>
+              </label>
+            ))}
+            <label>People<select className="field mt-1 font-normal" value={people} onChange={(e) => setPeople(+e.target.value)}>{Array.from({ length: 12 }, (_, i) => <option key={i}>{i + 1}</option>)}</select></label>
+            <label>Pace<select className="field mt-1 font-normal" value={pace} onChange={(e) => setPace(e.target.value as Pace)}>{PACES.map((p) => <option key={p}>{p}</option>)}</select></label>
+            <div>Budget, optional
+              <div className="mt-1 flex gap-1.5">
+                <select aria-label="Currency" className="field !w-auto font-normal" value={currency} onChange={(e) => setCurrency(e.target.value)}>{Object.keys(CURRENCIES).map((c) => <option key={c}>{c}</option>)}</select>
+                <input aria-label="Budget, optional" inputMode="numeric" className="field min-w-0 font-normal" value={budget} maxLength={9} onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))} />
+              </div>
+            </div>
           </div>
 
-          <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <LiveryPicker />
-            <div className="flex flex-wrap gap-2">
-              <button className="btn btn-solid" onClick={surprise} disabled={!cities.length}><Dices size={19} />Surprise me</button>
-              {world === "ready" && <button className="btn btn-solid" onClick={startPilot} disabled={!origin}><Plane size={18} />Fly it yourself</button>}
-            </div>
+          <fieldset className="mt-5 flex flex-wrap gap-2">
+            <legend className="mb-1.5 text-[0.95rem] font-medium">Interests</legend>
+            {INTERESTS.map((i) => <button key={i} className="chip" aria-pressed={interests.includes(i)} onClick={() => setInterests(interests.includes(i) ? interests.filter((x) => x !== i) : [...interests, i])}>{i}</button>)}
+          </fieldset>
+
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            <button className="btn min-h-12 px-6" onClick={planTrip}>Plan trip</button>
+            {editing === "next" ? <CityInput cities={cities} autoFocus label="Add a city" placeholder="Then where?" className="w-48" onPick={add} onCancel={() => setEditing(null)} />
+              : legs.length < MAX_CITIES && tripDays(legs) < MAX_DAYS ? <button className="btn btn-line min-h-12" onClick={() => setEditing("next")}>Add a city</button> : null}
           </div>
         </div>
-      )}
-
-      {phase === "flight" && origin && (
-        <>
-          <h1 className="display pointer-events-none absolute left-4 top-20 z-10 text-3xl sm:left-8 sm:top-24 sm:text-5xl">{(legs[now?.leg ?? 0] ?? legs[0]).city.name}</h1>
-          <Instruments now={now} stops={[origin, ...legs.map((l) => l.city)]} note={tripId ? "Your plan is ready" : `Planning ${placeNames(legs)}`}>
-            <div className="flex items-center gap-2">
-              <SoundButton on={sound} toggle={toggleSound} />
-              <button className="btn" disabled={!tripId} onClick={() => globe.current?.scene?.skip()}>Land now</button>
-            </div>
-          </Instruments>
-        </>
-      )}
-
-      {phase === "pilot" && (
-        <>
-          <h1 className="sr-only">Fly it yourself</h1>
-          <p className="panel pointer-events-none absolute left-4 top-20 z-10 rounded-2xl px-4 py-2 font-semibold sm:left-8 sm:top-24">
-            <span className="hidden sm:inline">Steer with the left and right arrow keys. Hold up to go faster.</span><span className="sm:hidden">Hold the arrows to steer.</span>
-          </p>
-          <div className="absolute inset-x-4 bottom-52 z-10 flex justify-between sm:hidden">
-            <button className="panel grid h-16 w-16 touch-none place-items-center rounded-full" aria-label="Turn left" {...hold("left")}><ChevronLeft size={32} strokeWidth={3} /></button>
-            <button className="panel h-16 touch-none rounded-full px-6 font-bold" {...hold("fast")}>Faster</button>
-            <button className="panel grid h-16 w-16 touch-none place-items-center rounded-full" aria-label="Turn right" {...hold("right")}><ChevronRight size={32} strokeWidth={3} /></button>
-          </div>
-          <Instruments now={now} stops={[]} note="">
-            <div className="flex flex-1 items-center justify-end gap-2">
-              <SoundButton on={sound} toggle={toggleSound} />
-              <button className="btn btn-line" onClick={leave}>Stop</button>
-              <button className="btn max-w-60" disabled={!now?.near} onClick={landHere}><span className="truncate">Land in {now?.near?.name ?? "a city"}</span></button>
-            </div>
-          </Instruments>
-        </>
       )}
     </main>
   );

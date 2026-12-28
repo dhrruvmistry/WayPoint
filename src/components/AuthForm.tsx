@@ -28,20 +28,20 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     router.refresh();
   }
   const field = (name: string, label: string, props: React.ComponentProps<"input">) => (
-    <label className="block font-semibold">{label}<input name={name} required className="field mt-1.5 text-lg font-medium" {...props} /></label>
+    <label className="block font-medium">{label}<input name={name} required className="field mt-1.5 font-normal" {...props} /></label>
   );
   return (
-    <main className="px-4 pb-16 pt-[3vh] sm:px-8">
-      <h1 className="display text-[clamp(2.9rem,8.2vw,6.4rem)]">{isNew ? "Come aboard" : "Welcome back"}</h1>
-      <form onSubmit={submit} className="panel mt-8 max-w-md space-y-4 rounded-3xl p-6 sm:p-8">
+    <main className="px-4 pb-16 pt-[7vh] sm:px-8">
+      <h1 className="display text-[clamp(2.8rem,7vw,5.5rem)]"><span className="lift"><span>{isNew ? "Create an account" : "Welcome back"}</span></span></h1>
+      <form onSubmit={submit} className="panel rise mt-8 max-w-md space-y-4 rounded-2xl p-6 sm:p-8">
         {isNew && field("name", "Name", { autoComplete: "name", maxLength: 60 })}
         {field("email", "Email", { type: "email", autoComplete: "email" })}
         {field("password", isNew ? "Password, at least 8 characters" : "Password", { type: "password", minLength: 8, autoComplete: isNew ? "new-password" : "current-password" })}
         {error && <p role="alert" className="font-bold">{error}</p>}
-        <button className="btn min-h-13 w-full text-lg" disabled={busy}>{isNew ? "Create account" : "Sign in"}</button>
+        <button className="btn min-h-12 w-full" disabled={busy}>{isNew ? "Create account" : "Sign in"}</button>
       </form>
-      <p className="mt-5 text-lg font-medium">{isNew ? "Already have an account? " : "New here? "}<Link className="link font-bold" href={isNew ? "/sign-in" : "/sign-up"}>{isNew ? "Sign in" : "Create an account"}</Link></p>
-      {isNew && <p className="mt-2 max-w-md font-medium">Trips you planned as a guest come with you.</p>}
+      <p className="mt-5">{isNew ? "Already have an account? " : "New here? "}<Link className="link font-semibold" href={isNew ? "/sign-in" : "/sign-up"}>{isNew ? "Sign in" : "Create an account"}</Link></p>
+      {isNew && <p className="soft mt-2 max-w-md">Trips you planned as a guest come with you.</p>}
     </main>
   );
 }

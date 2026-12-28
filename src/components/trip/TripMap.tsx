@@ -2,17 +2,16 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
-import type { Livery } from "@/lib/liveries";
+import { PALETTES, type Theme } from "@/lib/palette";
 import { mapStyle } from "@/lib/map-style";
 import type { Point } from "@/lib/geo";
 import type { Stop } from "@/lib/trip";
 
 export type MapHandle = { show: (s: Point) => void; tour: (stops: Stop[], onStop: (i: number | null) => void) => () => void };
-const WIDTH = 3.2;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The day's route, drawn as the same ribbon the plane left behind. */
-export default function TripMap({ ref, stops, centre, livery, active, onPick, onFail }: { ref: React.Ref<MapHandle>; stops: Stop[]; centre: Point; livery: Livery; active: string | null; onPick: (id: string) => void; onFail: () => void }) {
+/** The day's route on a street map. */
+export default function TripMap({ ref, stops, centre, theme, active, onPick, onFail }: { ref: React.Ref<MapHandle>; stops: Stop[]; centre: Point; theme: Theme; active: string | null; onPick: (id: string) => void; onFail: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const markers = useRef(new Map<string, { marker: Marker; el: HTMLButtonElement }>());
@@ -26,18 +25,18 @@ export default function TripMap({ ref, stops, centre, livery, active, onPick, on
     const all = markers.current;
     (async () => {
       try {
-        const [lib, style] = await Promise.all([import("maplibre-gl"), mapStyle(livery)]);
+        const [lib, style] = await Promise.all([import("maplibre-gl"), mapStyle(theme)]);
         if (!live || !box.current) return;
         lib.setWorkerUrl(`${location.origin}/map/maplibre-gl-worker.mjs`); // copied there by `npm run map-files`
         const m = new lib.Map({ container: box.current, style, center: [centre.lon, centre.lat], zoom: 11.5, attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
         m.addControl(new lib.NavigationControl({ visualizePitch: true }), "bottom-right");
         map.current = m;
         m.on("load", () => {
-          const line = (id: string, color: string, offset: number, width: number) =>
-            m.addLayer({ id, type: "line", source: "route", layout: { "line-join": "round", "line-cap": "butt" }, paint: { "line-color": color, "line-width": width, "line-offset": offset } });
+          const line = (id: string, color: string, width: number) =>
+            m.addLayer({ id, type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": color, "line-width": width } });
           m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          line("route-edge", livery.paperInk, 0, WIDTH * 4 + 3);
-          livery.stripes.forEach((c, i) => line(`route-${i}`, c, (i - 1.5) * WIDTH, WIDTH + 0.4));
+          line("route-edge", PALETTES[theme].page, 8);
+          line("route", PALETTES[theme].accent, 4);
           setReady((n) => n + 1);
         });
       } catch { if (live) { setFailed(true); onFail(); } }
@@ -45,7 +44,7 @@ export default function TripMap({ ref, stops, centre, livery, active, onPick, on
     return () => { live = false; map.current?.remove(); map.current = null; all.clear(); };
     // The map is rebuilt only when the colours change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [livery.id]);
+  }, [theme]);
 
   const key = stops.map((s) => `${s.id}${s.kind}`).join();
   useEffect(() => {
@@ -83,7 +82,7 @@ export default function TripMap({ ref, stops, centre, livery, active, onPick, on
 
   useImperativeHandle(ref, () => ({
     show: (s) => map.current?.easeTo({ center: [s.lon, s.lat], zoom: Math.max(15, map.current.getZoom()), duration: calm() ? 0 : 900 }),
-    /** Flies low through the day, one stop after another. */
+    /** Moves through the day at street level, one stop after another. */
     tour(list, onStop) {
       const m = map.current;
       if (!m || !list.length) return () => {};

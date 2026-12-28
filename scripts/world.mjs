@@ -1,74 +1,12 @@
-// Builds the globe's files in public/world from public-domain data:
-// Natural Earth (countries, cities) and OurAirports (airport codes).
+// Builds the list of cities in public/world from public-domain data:
+// Natural Earth (cities) and OurAirports (airport codes).
 //   node scripts/world.mjs <populated_places_simple.geojson> <airports.csv>
-import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
-import earcut, { flatten } from "earcut";
+import { readFileSync, writeFileSync } from "node:fs";
 import tzlookup from "tz-lookup";
-import { feature, mesh, neighbors } from "topojson-client";
-import { presimplify, quantile, simplify } from "topojson-simplify";
 
 const [placesFile, airportsFile] = process.argv.slice(2);
 if (!airportsFile) throw new Error("Pass the places file and the airports file.");
 const OUT = new URL("../public/world/", import.meta.url);
-const atlas = (n) => JSON.parse(readFileSync(new URL(`../node_modules/world-atlas/${n}`, import.meta.url)));
-
-/* Land: each country cut into triangles small enough to follow the curve of the globe. */
-const pre = presimplify(atlas("countries-50m.json"));
-const topo = simplify(pre, quantile(pre, 0.42));
-const countries = feature(topo, topo.objects.countries).features;
-// Touching countries never share a colour.
-const tone = [];
-neighbors(topo.objects.countries.geometries).forEach((near, i) => {
-  const used = new Set(near.map((n) => tone[n]));
-  const free = [0, 1, 2, 3, 4].map((k) => (k + i) % 4).concat(4).find((k) => !used.has(k));
-  tone[i] = free ?? 0;
-});
-const verts = [], tones = [], tris = [];
-const MAX = 5;
-
-countries.forEach((country, c) => {
-  if (!country.geometry) return;
-  const polys = country.geometry.type === "Polygon" ? [country.geometry.coordinates] : country.geometry.coordinates;
-  for (const rings of polys) {
-    if (rings[0].length < 4) continue;
-    const { vertices, holes, dimensions } = flatten(rings);
-    const index = new Map();
-    const add = (x, y) => {
-      const key = `${x.toFixed(4)},${y.toFixed(4)}`;
-      if (!index.has(key)) { index.set(key, verts.length / 2); verts.push(x, y); tones.push(tone[c]); }
-      return index.get(key);
-    };
-    const split = (a, b, d, depth = 0) => {
-      const len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-      const e = [len(a, b), len(b, d), len(d, a)];
-      const m = Math.max(...e);
-      if (m <= MAX || depth > 14) { tris.push(add(...a), add(...b), add(...d)); return; }
-      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      if (m === e[0]) { const k = mid(a, b); split(a, k, d, depth + 1); split(k, b, d, depth + 1); }
-      else if (m === e[1]) { const k = mid(b, d); split(a, b, k, depth + 1); split(a, k, d, depth + 1); }
-      else { const k = mid(d, a); split(a, b, k, depth + 1); split(k, b, d, depth + 1); }
-    };
-    const at = (i) => [vertices[i * 2], vertices[i * 2 + 1]];
-    const t = earcut(vertices, holes, dimensions);
-    for (let i = 0; i < t.length; i += 3) split(at(t[i]), at(t[i + 1]), at(t[i + 2]));
-  }
-});
-
-/* Coastlines, which become the cut edge of the land. */
-const coast = mesh(topo, topo.objects.countries, (a, b) => a === b).coordinates;
-const coastPoints = [];
-for (const line of coast) for (let i = 1; i < line.length; i++) {
-  const [a, b] = [line[i - 1], line[i]];
-  if (Math.abs(a[0] - b[0]) > 180 || (Math.abs(a[0]) > 179.9 && Math.abs(b[0]) > 179.9)) continue;
-  const n = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / MAX));
-  for (let k = 0; k < n; k++) for (const s of [k / n, (k + 1) / n]) coastPoints.push(a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s);
-}
-
-const deg = (list) => Int16Array.from(list, (v) => Math.round(v * 180)); // 1/180 of a degree, about 600 m
-const head = Uint32Array.from([verts.length / 2, tris.length, coastPoints.length / 2]);
-const parts = [head, Uint32Array.from(tris), deg(verts), deg(coastPoints), Uint8Array.from(tones)];
-writeFileSync(new URL("land.bin", OUT), Buffer.concat(parts.map((p) => Buffer.from(p.buffer))));
-copyFileSync(new URL("../node_modules/world-atlas/countries-110m.json", import.meta.url), new URL("countries.json", OUT));
 
 /* Cities, each with its time zone and nearest big airport's code. */
 const csv = readFileSync(airportsFile, "utf8").split("\n");
@@ -117,4 +55,4 @@ for (const { properties: p } of JSON.parse(readFileSync(placesFile)).features) {
 }
 cities.sort((a, b) => b[5] - a[5]);
 writeFileSync(new URL("cities.json", OUT), JSON.stringify(cities));
-console.log({ countries: countries.length, vertices: head[0], triangles: head[1] / 3, coast: head[2] / 2, cities: cities.length });
+console.log(`${cities.length} cities`);

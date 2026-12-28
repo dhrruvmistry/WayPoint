@@ -1,29 +1,29 @@
 # WayPoint
 
-Plan a trip by flying there. Pick a city, watch a jet cross a 3D globe, and your days are planned by the time you land.
+Pick a city and get a plan for every day of your trip, built from real places, with walking routes, weather and costs.
 
 **[Try it live](https://waypoint-globe.vercel.app)**. You don't need an account.
 
-![A flight from Dublin to Kyoto, ending on the finished plan](docs/flight.gif)
+![Moving the cursor over a street map uncovers the aerial photo beneath it](docs/hero.gif)
+
+The street map on the home page opens onto an aerial photo of the same streets wherever your cursor goes.
 
 ## What it does
 
 - **Plans real days.** Every stop is a real place from Wikivoyage, with times, prices where the guide has them, and photos. Each day stays in one part of town.
 - **Up to four cities in one trip**, with your dates, pace, budget and interests.
 - **Lets you change anything.** Drag, swap, add or remove stops, leave notes, undo.
-- **Flies you through the day** on a tilted 3D street map.
-- **Hands you the controls.** Fly the plane yourself and land at the nearest city.
-- **Covers the rest of the trip:** weather, costs and currency, a packing list built from the forecast, phrases you can hear, calendar export, a boarding pass, printing and share links.
-- **Keeps your trips.** Start as a guest and your trips move over when you sign up. There's a departures board and a passport that collects stamps.
-- **Has five airline liveries** that repaint the plane, the globe, the maps and the whole site.
+- **Previews the day** by moving through it on a tilted 3D street map.
+- **Covers the rest of the trip:** weather, costs and currency, a packing list built from the forecast, phrases you can hear, calendar export, printing and share links.
+- **Keeps your trips.** Start as a guest and your trips move over when you sign up. Every city you've planned is listed by country.
+- **Has light and dark themes**, maps included.
 
 | | |
 |---|---|
-| ![The globe](docs/home.png) | ![In flight](docs/flight.png) |
-| ![A planned day](docs/trip.png) | ![Trip costs](docs/money.png) |
-| ![Flying it yourself](docs/pilot.png) | ![The Canary livery](docs/canary.png) |
+| ![The home page in light mode](docs/hero-light.png) | ![The home page in dark mode, over Amsterdam](docs/hero-dark.png) |
+| ![Setting up a trip](docs/form.png) | ![A planned day](docs/trip.png) |
 
-<p><img src="docs/phone-flight.png" width="260" alt="The flight on a phone"> <img src="docs/phone-day.png" width="260" alt="A day's plan on a phone"></p>
+<p><img src="docs/phone-home.png" width="260" alt="The home page on a phone"> <img src="docs/phone-day.png" width="260" alt="A day's plan on a phone"></p>
 
 ## How it works
 
@@ -31,11 +31,11 @@ Plan a trip by flying there. Pick a city, watch a jet cross a 3D globe, and your
 
 **The AI is optional, and can't invent places.** With a Gemini key, the model picks from a numbered list of real places and writes the reasons. Anything not on the list is dropped, and if the model fails the planner's own version is used. The live site runs on the planner alone unless a key is set.
 
-**The globe.** Three.js, with the plane, clouds and countries built in code instead of downloaded models. Country shapes ship as one compact binary file. The shaded side of the globe is where it's night right now.
+**The home page.** Two hidden MapLibre maps draw the same few streets, one from OpenStreetMap data and one from government aerial photos. A WebGL2 shader lays one over the other. A second shader keeps the trail your cursor leaves, lets it drift and closes it again. The headline is drawn by the shader too, so its letters turn white where the photo shows.
 
-**When 3D isn't available** or someone prefers less motion, the flight is skipped and the plan still works.
+**Without WebGL**, or for anyone who prefers less motion, the page falls back to plain type and the planner works the same.
 
-Built with Next.js, React, TypeScript, Three.js, MapLibre, Tailwind, Drizzle, Postgres and Better Auth.
+Built with Next.js, React, TypeScript, WebGL2, MapLibre, Tailwind, Drizzle, Postgres and Better Auth.
 
 ## Run it
 
@@ -54,4 +54,4 @@ npm run dev
 
 ## Data
 
-Places from [Wikivoyage](https://www.wikivoyage.org) (CC BY-SA 4.0), photos from Wikimedia Commons, maps by [OpenFreeMap](https://openfreemap.org) and OpenStreetMap, weather by [Open-Meteo](https://open-meteo.com), rates by [Exchange Rate API](https://www.exchangerate-api.com).
+Places from [Wikivoyage](https://www.wikivoyage.org) (CC BY-SA 4.0), photos from Wikimedia Commons, maps by [OpenFreeMap](https://openfreemap.org) and OpenStreetMap, weather by [Open-Meteo](https://open-meteo.com), rates by [Exchange Rate API](https://www.exchangerate-api.com). Aerial photos by [ICGC](https://www.icgc.cat) (Barcelona), [PDOK, Beeldmateriaal Nederland](https://www.pdok.nl) (Amsterdam), [IGN](https://geoservices.ign.fr) (Paris) and [basemap.at](https://basemap.at) (Vienna).

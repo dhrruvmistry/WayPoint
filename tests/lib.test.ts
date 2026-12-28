@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { distanceKm, flightHours, hoursText, sunPoint } from "@/lib/geo";
+import { distanceKm, flightHours, hoursText } from "@/lib/geo";
 import { toCalendar } from "@/lib/ics";
-import { LIVERIES } from "@/lib/liveries";
+import { PALETTES } from "@/lib/palette";
 import { convert, readPrice } from "@/lib/money";
 import { packingList } from "@/lib/packing";
 import { languageOf, LANGUAGES, MEANINGS } from "@/lib/phrases";
@@ -40,11 +40,6 @@ describe("prices", () => {
 
 describe("the globe", () => {
   it("measures distances", () => expect(distanceKm({ lat: 19.09, lon: 72.87 }, { lat: 51.47, lon: -0.45 })).toBeCloseTo(7200, -2));
-  it("puts the sun over the right place", () => {
-    const june = sunPoint(new Date("2026-06-21T12:00:00Z")), dec = sunPoint(new Date("2026-12-21T00:00:00Z"));
-    expect(june.lat).toBeCloseTo(23.4, 0); expect(Math.abs(june.lon)).toBeLessThan(2);
-    expect(dec.lat).toBeCloseTo(-23.4, 0); expect(Math.abs(dec.lon)).toBeGreaterThan(178);
-  });
   it("writes flight times", () => { expect(hoursText(flightHours(850))).toBe("1 h 30 min"); expect(hoursText(2)).toBe("2 h"); });
 });
 
@@ -75,15 +70,16 @@ it("has every phrase in every language", () => {
   expect(languageOf("JP")).toBe("ja"); expect(languageOf("BR")).toBe("br"); expect(languageOf("GB")).toBeNull();
 });
 
-describe("liveries are readable", () => {
+describe("both themes are readable", () => {
   const light = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  it.each(LIVERIES.map((l) => [l.name, l] as const))("%s", (_, l) => {
-    expect(contrast(l.ink, l.sky)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(l.paperInk, l.paper)).toBeGreaterThanOrEqual(7);
-    expect(contrast(l.actionInk, l.action)).toBeGreaterThanOrEqual(4.5);
+  it.each(Object.entries(PALETTES))("%s", (_, l) => {
+    expect(contrast(l.ink, l.page)).toBeGreaterThanOrEqual(7);
+    expect(contrast(l.ink, l.panel)).toBeGreaterThanOrEqual(7);
+    expect(contrast(l.accent, l.page)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(l.accentInk, l.accent)).toBeGreaterThanOrEqual(4.5);
   });
 });

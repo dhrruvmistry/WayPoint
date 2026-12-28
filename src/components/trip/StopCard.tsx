@@ -3,10 +3,9 @@ import { ArrowDown, ArrowUp, Bus, Check, Footprints, GripVertical, Repeat2, Tras
 import { Reorder, useDragControls } from "motion/react";
 import { hoursText } from "@/lib/geo";
 import { money } from "@/lib/money";
+import { photo } from "@/lib/photo";
 import { travel } from "@/lib/planner";
 import { KIND_NAMES, type Stop } from "@/lib/trip";
-
-export const photo = (name: string, width: number) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(name)}?width=${width}`;
 
 type Props = {
   stop: Stop; index: number; count: number; next?: Stop; open: boolean; live: boolean; currency: string; readOnly: boolean;
@@ -17,12 +16,12 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
   const controls = useDragControls();
   const hop = next ? travel(s, next) : null;
   return (
-    <Reorder.Item as="li" value={s} dragListener={false} dragControls={controls} className="panel relative list-none" whileDrag={{ scale: 1.02, zIndex: 20 }}>
-      <div className={`grid grid-cols-[4.1rem_minmax(0,1fr)] gap-x-3 rounded-2xl py-3 pr-1 transition-colors ${live ? "bg-[color-mix(in_srgb,var(--s1)_30%,transparent)]" : ""}`}>
+    <Reorder.Item as="li" value={s} dragListener={false} dragControls={controls} className="relative list-none bg-page" whileDrag={{ scale: 1.02, zIndex: 20 }}>
+      <div className={`rise group/stop -mx-2 grid grid-cols-[3.6rem_minmax(0,1fr)] gap-x-3 rounded-xl px-2 py-3 transition-colors hover:bg-tint ${live ? "bg-tint" : ""}`} style={{ "--i": index } as React.CSSProperties}>
         <div className="flex flex-col items-center gap-2 pt-0.5">
-          <span className="wide text-lg leading-none">{s.start}</span>
-          {readOnly ? <span className="grid h-7 w-7 place-items-center rounded-full bg-type text-sm font-bold text-paper">{index + 1}</span> : (
-            <button className="grid h-7 w-7 place-items-center rounded-full bg-type text-sm font-bold text-paper" aria-pressed={!!s.done} title={s.done ? "Done" : "Mark done"} onClick={() => on.onChange({ ...s, done: !s.done })}>
+          <span className="font-semibold leading-none">{s.start}</span>
+          {readOnly ? <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm font-semibold text-page">{index + 1}</span> : (
+            <button className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm font-semibold text-page" aria-pressed={!!s.done} title={s.done ? "Done" : "Mark done"} onClick={() => on.onChange({ ...s, done: !s.done })}>
               {s.done ? <Check size={16} strokeWidth={3.5} /> : index + 1}
               <span className="sr-only">, {s.name} done</span>
             </button>
@@ -30,7 +29,7 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
         </div>
         <div className="flex min-w-0 gap-3">
           <button className="min-w-0 flex-1 text-left" aria-expanded={open} onClick={on.onOpen}>
-            <span className={`block text-xl font-bold leading-snug ${s.done ? "line-through opacity-75" : ""}`}>{s.name}</span>
+            <span className={`title block text-lg leading-snug ${s.done ? "line-through opacity-75" : ""}`}>{s.name}</span>
             <span className="soft block text-[0.95rem]">{KIND_NAMES[s.kind]}, {hoursText(s.minutes / 60)}{s.cost !== null && `, ${s.cost ? `about ${money(s.cost, currency)} each` : "free"}`}</span>
             {s.why && <span className={`mt-1 max-w-prose ${open ? "block" : "line-clamp-2"}`}>{s.why}</span>}
             {s.note && !open && <span className="mt-1.5 block font-semibold italic">{s.note}</span>}
@@ -38,7 +37,7 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
           {s.image && (
             // Photos come straight from Wikimedia Commons at the size asked for.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo(s.image, 240)} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover sm:h-24 sm:w-28" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+            <span className="h-20 w-20 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-32"><img src={photo(s.image, 320)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-arrive group-hover/stop:scale-110" onError={(e) => { e.currentTarget.parentElement!.style.display = "none"; }} /></span>
           )}
           {!readOnly && <button className="no-print hidden h-11 w-8 shrink-0 cursor-grab touch-none place-items-center opacity-70 sm:grid" aria-hidden tabIndex={-1} onPointerDown={(e) => controls.start(e)}><GripVertical size={20} /></button>}
         </div>
@@ -84,7 +83,7 @@ export function StopCard({ stop: s, index, count, next, open, live, currency, re
           </div>
         )}
       </div>
-      {hop && <p className="soft flex items-center gap-2 pb-1 pl-[4.85rem] text-[0.95rem]">{hop.walk ? <Footprints size={16} /> : <Bus size={16} />}{Math.max(1, hop.minutes)} min {hop.walk ? "walk" : "by transport"}</p>}
+      {hop && <p className="soft flex items-center gap-2 pb-1 pl-[4.35rem] text-[0.95rem]">{hop.walk ? <Footprints size={16} /> : <Bus size={16} />}{Math.max(1, hop.minutes)} min {hop.walk ? "walk" : "by transport"}</p>}
     </Reorder.Item>
   );
 }

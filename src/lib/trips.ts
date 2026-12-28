@@ -13,7 +13,7 @@ import { placeNames, planSchema, tripDays, type Plan, type TripRequest } from ".
 
 export const newId = (bytes = 9) => randomBytes(bytes).toString("base64url");
 
-export async function createTrip(user: { id: string; isAnonymous?: boolean | null }, req: TripRequest, livery: string) {
+export async function createTrip(user: { id: string; isAnonymous?: boolean | null }, req: TripRequest) {
   const [[{ n }], rates, allowed, ...places] = await Promise.all([
     db.select({ n: count() }).from(trips).where(eq(trips.userId, user.id)),
     getRates(),
@@ -42,7 +42,7 @@ export async function createTrip(user: { id: string; isAnonymous?: boolean | nul
     days, packed: [], sources: sourcesOf(places.flat().filter((p) => used.has(p.id))),
   });
   const id = newId();
-  await db.insert(trips).values({ id, userId: user.id, ...req, budget: Math.round(req.budget), livery, plan, writtenByAi: cities.some((c) => c.byAi) });
+  await db.insert(trips).values({ id, userId: user.id, ...req, budget: Math.round(req.budget), livery: "", plan, writtenByAi: cities.some((c) => c.byAi) });
   return id;
 }
 

@@ -86,6 +86,7 @@ export const trips = travelai.table(
     budget: bigint("budget", { mode: "number" }).notNull(),
     interests: jsonb("interests").$type<Interest[]>().notNull(),
     pace: text("pace").$type<Pace>().notNull(),
+    /** Left from an earlier design, no longer read. */
     livery: text("livery").notNull(),
     plan: jsonb("plan").$type<Plan>().notNull(),
     writtenByAi: boolean("written_by_ai").notNull(),
