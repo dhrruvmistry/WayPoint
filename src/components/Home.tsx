@@ -1,6 +1,5 @@
 "use client";
 import { Dices, SlidersHorizontal, X } from "lucide-react";
-import { motion, useMotionValue, useSpring } from "motion/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, ViewTransition } from "react";
@@ -15,7 +14,7 @@ import { CityInput } from "./CityInput";
 import { DayWalk } from "./DayWalk";
 import { Roll } from "./Roll";
 
-const PhotoReveal = dynamic(() => import("./PhotoReveal"), { ssr: false });
+const PhotoSpread = dynamic(() => import("./PhotoSpread"), { ssr: false });
 const today = () => new Date().toLocaleDateString("en-CA");
 const guessCurrency = (c: City) => ({ IN: "INR", US: "USD", GB: "GBP", AE: "AED", AU: "AUD", CA: "CAD", CH: "CHF", JP: "JPY", SG: "SGD" })[c.iso] ?? "EUR";
 const plain = ({ name, country, iso, lat, lon, tz, code }: City): City => ({ name, country, iso, lat, lon, tz, code });
@@ -25,8 +24,6 @@ export function Home() {
   const router = useRouter();
   const [cities, setCities] = useState<KnownCity[]>([]);
   const [view, setView] = useState<Cover | null>(DESTINATIONS[0]);
-  const [at, setAt] = useState(0); // which of our own cities was shown last
-  const [hover, setHover] = useState<number | null>(null);
   const [wide, setWide] = useState(1);
   const [more, setMore] = useState(false);
   const [planning, setPlanning] = useState(false);
@@ -42,8 +39,6 @@ export function Home() {
   const [interests, setInterests] = useState<Interest[]>(["Culture", "Food"]);
   const [pace, setPace] = useState<Pace>("Steady");
 
-  const count = DESTINATIONS.length;
-  const peek = hover ?? (at + 1) % count;
   const find = useCallback((i: number) => cities.find((c) => c.name === DESTINATIONS[i].name && c.country === DESTINATIONS[i].country), [cities]);
 
   useEffect(() => {
@@ -62,7 +57,7 @@ export function Home() {
   const show = useCallback((city: City) => {
     looking.current = city.name;
     const i = DESTINATIONS.findIndex((d) => d === destination(city.name, city.country));
-    if (i >= 0) { setAt(i); setHover(null); setView(DESTINATIONS[i]); return; }
+    if (i >= 0) { setView(DESTINATIONS[i]); return; }
     fetch(`/api/cover?${new URLSearchParams({ name: city.name, country: city.country, lat: String(city.lat), lon: String(city.lon) })}`)
       .then((r) => r.json()).then((b: { cover?: Cover | null }) => b.cover ?? null).catch(() => null)
       .then((cover) => { if (looking.current === city.name) setView(cover); });
@@ -112,9 +107,6 @@ export function Home() {
     }
   }
 
-  /* The name of the city under the cursor. */
-  const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 26 }), y = useSpring(useMotionValue(0), { stiffness: 220, damping: 26 });
-  const [near, setNear] = useState(false);
   const name = legs.length ? placeNames(legs) : DESTINATIONS[0].name;
   const total = tripDays(legs) || 4;
   const hops = origin ? [origin, ...legs.map((l) => l.city)].slice(1).map((c, i, all) => distanceKm(i ? all[i - 1] : origin, c)) : [];
@@ -130,14 +122,11 @@ export function Home() {
             {/* The first photo is plain HTML, so it is there before any script runs. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {view && <img src={view.src} alt="" crossOrigin="anonymous" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />}
-            <PhotoReveal photo={view?.src ?? null} peek={planning && view ? view.src : DESTINATIONS[peek].src} />
+            <PhotoSpread photo={view?.src ?? null} />
           </div>
         </ViewTransition>
         <div className="scrim pointer-events-none absolute inset-0 -z-10" />
         <div className="pointer-events-none absolute bottom-0 right-0 -z-10 hidden h-3/4 w-1/3 bg-radial-[at_100%_70%] from-[#101314]/60 to-transparent to-70% lg:block" />
-        <button className="absolute inset-0 -z-10 cursor-default" tabIndex={-1} aria-hidden disabled={planning} onClick={() => pick(peek)}
-          onPointerMove={(e) => { if (e.pointerType === "mouse") { if (!near) { x.jump(e.clientX); y.jump(e.clientY + scrollY); } setNear(true); x.set(e.clientX); y.set(e.clientY + scrollY); } }} onPointerLeave={() => setNear(false)} />
-        <motion.span aria-hidden style={{ x, y }} className={`title pointer-events-none absolute left-5 top-5 z-10 text-lg transition-opacity duration-300 [text-shadow:0_1px_14px_rgb(0_0_0/0.6)] ${near && !planning ? "" : "opacity-0"}`}>{DESTINATIONS[peek].name}</motion.span>
 
         <div className="gutter pointer-events-none flex items-end justify-between gap-8">
           <h1 className={`display min-w-0 ${name.length > 24 ? "text-[clamp(2.4rem,6.4vw,6.5rem)]" : name.length > 9 ? "text-[clamp(3.1rem,min(9.6vw,19vh),10rem)]" : "text-[clamp(4.3rem,min(12.5vw,23vh),13rem)]"}`}>
@@ -147,7 +136,7 @@ export function Home() {
           <div role="group" aria-label="Cities" className={`pointer-events-auto hidden shrink-0 pb-3 text-right transition duration-500 lg:block ${away}`}>
             {DESTINATIONS.map((d, i) => {
               const on = legs.length === 1 && legs[0].city.name === d.name;
-              return <button key={d.name} aria-pressed={on} onClick={() => pick(i)} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}
+              return <button key={d.name} aria-pressed={on} onClick={() => pick(i)} onPointerEnter={() => { new Image().src = d.src; /* ready before the click */ }}
                 className={`block w-full py-1 text-right text-lg font-medium transition-[opacity,translate] duration-500 ease-arrive [text-shadow:0_1px_12px_rgb(0_0_0/0.55)] hover:-translate-x-2 hover:opacity-100 ${on ? "font-semibold underline decoration-1 underline-offset-8" : "opacity-85"}`}>{d.name}</button>;
             })}
           </div>

@@ -20,7 +20,7 @@ Scroll the home page and you walk through a day in the city you picked: each pho
 
 | | |
 |---|---|
-| ![The home page, with Kyoto showing through a photo of Venice](docs/home.png) | ![A trip's cover](docs/trip.png) |
+| ![The home page, with a full-screen photo of Venice](docs/home.png) | ![A trip's cover](docs/trip.png) |
 | ![Setting up a trip in dark mode](docs/form.png) | ![A planned day beside its map](docs/plan.png) |
 
 <p><img src="docs/phone-home.png" width="240" alt="The home page on a phone"> <img src="docs/phone-day.png" width="240" alt="A day in Venice on a phone"> <img src="docs/phone-trip.png" width="240" alt="A trip on a phone"></p>
@@ -29,9 +29,9 @@ Scroll the home page and you walk through a day in the city you picked: each pho
 
 **The planner.** Wikivoyage's full data dump is loaded into Postgres: 316,857 listed places, 217,256 of them with coordinates. Each is weighted by how many languages Wikidata knows it in, a good stand-in for fame. The planner scores whole candidate days on fame, your interests and walking distance, orders the stops by shortest route, and fits meals around them.
 
-**The AI is optional, and can't invent places.** With a Gemini key, the model picks from a numbered list of real places and writes the reasons. Anything not on the list is dropped, and if the model fails the planner's own version is used. The live site runs on the planner alone unless a key is set.
+**The AI is optional, and can't invent places.** With a Gemini key, the model picks from a numbered list of real places and writes the reasons. Anything not on the list is dropped, and if the model fails the planner's own version is used. The live site has a key set.
 
-**The home page.** A WebGL2 shader lays one city's photo over another. A second shader keeps the trail your cursor leaves, and the next city shows through it, always framed on its best part. Click, and that photo spreads over the screen.
+**The home page.** The city you pick fills the screen. Pick another, and a WebGL2 shader spreads its photo out from the point you clicked.
 
 **The walk through a day.** One number, how far you have scrolled, sets every photo, caption, the clock and the route drawn to scale, so scrolling back plays it all in reverse. It works for any city with enough good photos, using the same planner as a real trip.
 
