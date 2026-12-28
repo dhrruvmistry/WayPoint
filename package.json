@@ -16,7 +16,7 @@
     "vercel-build": "npm run db:migrate && npm run build",
     "guide": "tsx --env-file-if-exists=.env.local scripts/guide.ts",
     "map-files": "mkdir -p public/map && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/map/",
-    "days": "NODE_OPTIONS=--conditions=react-server tsx --env-file=.env.local scripts/days.ts",
+    "days": "NODE_OPTIONS=--conditions=react-server tsx --env-file=.env.local scripts/days.ts && node scripts/day-photos.mjs",
     "try": "NODE_OPTIONS=--conditions=react-server tsx --env-file=.env.local scripts/try.ts"
   },
   "dependencies": {

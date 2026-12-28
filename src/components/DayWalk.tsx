@@ -90,7 +90,7 @@ function Walk({ day, city, action, onPlan, busy }: { day: Scene[]; city: string;
         {day.map((s, i) => (
           <div key={s.id} ref={(e) => { shots.current[i] = e; }} className="absolute inset-0 -z-20 overflow-hidden" style={{ visibility: i ? "hidden" : "visible" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s.small} srcSet={`${s.small} 960w, ${s.src} 1920w`} sizes="100vw" alt="" decoding="async" className="h-full w-full object-cover will-change-transform" />
+            <img src={s.small} srcSet={`${s.small} 960w, ${s.src} 1920w`} sizes="100vw" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover will-change-transform" />
           </div>
         ))}
         <div className="scrim pointer-events-none absolute inset-0 -z-10" />
